@@ -121,10 +121,13 @@ namespace BikeRun
         private float _autoDriveManualOverrideTimer = 0f;
         private bool _isBrakeDriftButtonHeld;
         private bool _isCountdownRevButtonHeld;
+        private bool _isRightNitroHudHeld;
+        private bool _isAtkHudHeld;
         private bool _isLeftScreenTouchHeld;
         private bool _isRightScreenTouchHeld;
         private float _rightScreenPulseTimer;
         private float _leftLastTapTime = -10f;
+        private float _rightLastTapTime = -10f;
         private float _spin360Timer;
         private float _spin360Duration = 0.48f;
         private float _spin360Dir = 1f;
@@ -147,7 +150,7 @@ namespace BikeRun
         public bool IsDrifting => _isDrifting;
         public bool IsSpinning360 => _spin360Timer > 0f;
         public bool IsLeftTouchActive => _isLeftScreenTouchHeld || _isBrakeDriftButtonHeld || _isDrifting || _spin360Timer > 0f;
-        public bool IsRightTouchActive => _isRightScreenTouchHeld || _rightScreenPulseTimer > 0f || IsNitroOverdrive;
+        public bool IsRightTouchActive => _isRightScreenTouchHeld || _isRightNitroHudHeld || _rightScreenPulseTimer > 0f || IsNitroOverdrive;
         public bool IsShockwaveNitro => _isShockwaveNitro && boostTimer > 0f;
         public int TouchDriveLaneIndex => _touchDriveLaneIndex;
         public float MeleeCooldownRemaining => Mathf.Max(0f, _meleeAttackCooldown);
@@ -158,7 +161,7 @@ namespace BikeRun
         private ParticleSystem _driftSparkVfx;
 
         public bool IsHoldingInput => _isHoldingInput;
-        public bool IsActivelyDriving => controlsEnabled && (BikeRunSettings.AutoDriveEnabled || _isHoldingInput || _hudButtonTapGraceTimer > 0f);
+        public bool IsActivelyDriving => controlsEnabled && (_isHoldingInput || _hudButtonTapGraceTimer > 0f);
         public bool IsBoosting => boostTimer > 0f || feverTimer > 0f || overclockTimer > 0f;
         public bool IsNitroOverdrive => (_isNitroOverdrive && boostTimer > 0f) || feverTimer > 0f || overclockTimer > 0f;
         public bool IsFeverActive => feverTimer > 0f || overclockTimer > 0f;
@@ -345,6 +348,8 @@ namespace BikeRun
             _autoDriveManualOverrideTimer = 0f;
             _isLeftScreenTouchHeld = false;
             _isRightScreenTouchHeld = false;
+            _isRightNitroHudHeld = false;
+            _isAtkHudHeld = false;
             _rightScreenPulseTimer = 0f;
             _spin360Timer = 0f;
             _prevMouseLeftDown = false;
@@ -505,6 +510,18 @@ namespace BikeRun
             _isBrakeDriftButtonHeld = held;
             if (!controlsEnabled && countdownRevEnabled)
                 _isCountdownRevButtonHeld = held;
+        }
+
+        public void SetRightNitroHudHeld(bool held)
+        {
+            _isRightNitroHudHeld = held;
+            if (!controlsEnabled && countdownRevEnabled)
+                _isCountdownRevButtonHeld = held;
+        }
+
+        public void SetAtkHudHeld(bool held)
+        {
+            _isAtkHudHeld = held;
         }
 
         public void SetCountdownRevHeld(bool held)
@@ -1018,6 +1035,8 @@ namespace BikeRun
             {
                 _isHoldingInput = false;
                 _isBrakeDriftButtonHeld = false;
+                _isRightNitroHudHeld = false;
+                _isAtkHudHeld = false;
                 _isLeftScreenTouchHeld = false;
                 _isRightScreenTouchHeld = false;
                 _prevMouseLeftDown = false;
@@ -1073,7 +1092,7 @@ namespace BikeRun
                         {
                             rightHeld = true;
                             if (isNewPress)
-                                TryActivateManualNitro();
+                                HandleAsphaltRightPressDown();
                         }
 
                         if (!anyTracked)
@@ -1133,7 +1152,7 @@ namespace BikeRun
                         {
                             rightHeld = true;
                             if (justDown)
-                                TryActivateManualNitro();
+                                HandleAsphaltRightPressDown();
                         }
 
                         if (justDown)
@@ -1166,9 +1185,10 @@ namespace BikeRun
                 var tdKb = Keyboard.current;
                 if (tdKb != null)
                 {
-                    // PC Keyboard mirror of Asphalt 9 Left / Right pedals:
-                    // Left Pedal (Brake/Drift & 2x 360): S / DownArrow / LeftArrow / A
-                    // Right Pedal (Nitro & 2x Shockwave): W / UpArrow / RightArrow / D / Space / LeftShift
+                    // PC Keyboard mirror:
+                    // Hold W / UpArrow = Gas & Auto-Drive (Double-Tap W or press Space / LeftShift = Nitro / Shockwave!)
+                    // Hold S / DownArrow = Drift + Auto-Drive (Double-Tap S or press E / F = 360° Spin / Weapon!)
+                    // Release all keys = Bike brakes smoothly to 0 km/h!
                     if (tdKb.sKey.wasPressedThisFrame || tdKb.downArrowKey.wasPressedThisFrame)
                         HandleAsphaltLeftPressDown();
                     if (tdKb.sKey.isPressed || tdKb.downArrowKey.isPressed)
@@ -1177,17 +1197,25 @@ namespace BikeRun
                     if (tdKb.eKey.wasPressedThisFrame || tdKb.fKey.wasPressedThisFrame)
                         TryTriggerAsphalt360Spin();
 
-                    if (tdKb.spaceKey.wasPressedThisFrame || tdKb.leftShiftKey.wasPressedThisFrame || tdKb.wKey.wasPressedThisFrame || tdKb.upArrowKey.wasPressedThisFrame)
+                    if (tdKb.wKey.wasPressedThisFrame || tdKb.upArrowKey.wasPressedThisFrame)
+                        HandleAsphaltRightPressDown();
+                    if (tdKb.wKey.isPressed || tdKb.upArrowKey.isPressed)
+                        rightHeld = true;
+
+                    if (tdKb.spaceKey.wasPressedThisFrame || tdKb.leftShiftKey.wasPressedThisFrame || tdKb.nKey.wasPressedThisFrame)
                     {
                         rightHeld = true;
                         TryActivateManualNitro();
                     }
+                    if (tdKb.spaceKey.isPressed || tdKb.leftShiftKey.isPressed)
+                        rightHeld = true;
 
                     float kbNudge = 0f;
                     if (tdKb.aKey.isPressed || tdKb.leftArrowKey.isPressed) kbNudge -= 1f;
                     if (tdKb.dKey.isPressed || tdKb.rightArrowKey.isPressed) kbNudge += 1f;
                     if (Mathf.Abs(kbNudge) > 0.1f)
                     {
+                        rightHeld = true;
                         userNudging = true;
                         float maxLat = _track != null ? Mathf.Max(2.5f, _track.HalfTrackWidth - 2.1f) : 4.2f;
                         _autoDriveManualOffset = Mathf.Clamp(_lateralOffset + kbNudge * 3.4f, -maxLat, maxLat);
@@ -1199,7 +1227,9 @@ namespace BikeRun
 
                 _isLeftScreenTouchHeld = leftHeld;
                 _isRightScreenTouchHeld = rightHeld;
-                _isHoldingInput = true; // Auto-throttle active!
+                // CRITICAL: Bike ONLY drives & auto-steers while the user is actively touching/holding the screen!
+                // When user lifts all fingers, _isHoldingInput becomes false -> bike brakes smoothly to 0 km/h!
+                _isHoldingInput = leftHeld || rightHeld || _isRightNitroHudHeld || _isAtkHudHeld || _isBrakeDriftButtonHeld;
                 _isThumbDragging = false;
 
                 if (!userNudging && _autoDriveManualOverrideTimer > 0f)
@@ -1310,6 +1340,16 @@ namespace BikeRun
             _isHoldingInput = holding;
             _isThumbDragging = thumbVis;
             _steerInput = Mathf.Lerp(_steerInput, rawSteer, Mathf.Clamp01(dt * 9.5f));
+        }
+
+        private void HandleAsphaltRightPressDown()
+        {
+            bool doubleTapRight = (Time.unscaledTime - _rightLastTapTime) <= 0.42f;
+            _rightLastTapTime = Time.unscaledTime;
+            if (doubleTapRight)
+            {
+                TryActivateManualNitro();
+            }
         }
 
         private void HandleAsphaltLeftPressDown()
@@ -1483,11 +1523,14 @@ namespace BikeRun
 
             if (BikeRunSettings.AutoDriveEnabled)
             {
-                // Precision Asphalt 9 Auto-Steer: follows curved road & smart obstacle/item racing line smoothly!
-                float latDelta = _autoDriveDesiredLat - _lateralOffset;
-                float laneConvergeYaw = Mathf.Clamp(latDelta * 6.8f * BikeRunSettings.GetTurnRateMultiplier(), -28f, 28f);
-                float targetAutoYaw = roadYaw + (isGrounded ? laneConvergeYaw : 0f);
-                _headingYawDeg = Mathf.LerpAngle(_headingYawDeg, targetAutoYaw, dt * (isGrounded ? 12.5f : 5.5f));
+                // Precision Auto-Steer ONLY while user is actively holding touch & moving! When idle, bike stays stopped!
+                if (IsActivelyDriving && horizSpeed > 0.8f)
+                {
+                    float latDelta = _autoDriveDesiredLat - _lateralOffset;
+                    float laneConvergeYaw = Mathf.Clamp(latDelta * 6.8f * BikeRunSettings.GetTurnRateMultiplier(), -28f, 28f);
+                    float targetAutoYaw = roadYaw + (isGrounded ? laneConvergeYaw : 0f);
+                    _headingYawDeg = Mathf.LerpAngle(_headingYawDeg, targetAutoYaw, dt * (isGrounded ? 12.5f : 5.5f));
+                }
             }
             else
             {

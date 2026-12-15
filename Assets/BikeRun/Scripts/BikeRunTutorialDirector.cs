@@ -25,7 +25,8 @@ namespace BikeRun
         HoldAndSlideSteer = 3,
         FlickSwipeAirWhip = 4,
         HoldLeftHalfZone = 5,
-        TapRightHalfZone = 6
+        TapRightHalfZone = 6,
+        HoldRightHalfZone = 7
     }
 
     public struct HandbookSlideData
@@ -48,21 +49,22 @@ namespace BikeRun
     /// </summary>
     public static class BikeRunTutorialDirector
     {
-        private const string KeySkippedAll       = "BR3_Tut_Skipped_v3";
-        private const string KeyLobbyWelcome     = "BR3_Tut_Lobby_v3";
-        private const string KeyRocketStart      = "BR3_Tut_Rocket_v3";
-        private const string KeyOneThumbSteer    = "BR3_Tut_Steer_v3";
-        private const string KeyLeftDriftStep    = "BR3_Tut_LeftDrift_v3";
-        private const string KeyAeroWhip         = "BR3_Tut_Whip_v3";
-        private const string KeyManualNitro      = "BR3_Tut_Nitro_v3";
-        private const string KeyAtkSpinStep      = "BR3_Tut_AtkSpin_v3";
-        private const string KeyTacticalWeapon   = "BR3_Tut_Weapon_v3";
-        private const string KeyFirstRaceDone    = "BR3_Tut_Race1Done_v3";
-        private const string KeyGarageOpenDock   = "BR3_Tut_GarageDock_v3";
-        private const string KeyGaragePartTap    = "BR3_Tut_GaragePart_v3";
-        private const string KeyGarageChipsTap   = "BR3_Tut_GarageChips_v3";
-        private const string KeyGarageArsenalTap = "BR3_Tut_GarageArs_v3";
-        private const string KeyStarterGiftGiven = "BR3_Tut_StarterGift_v3";
+        private const string KeySkippedAll       = "BR4_Tut_Skipped_v4";
+        private const string KeyLobbyWelcome     = "BR4_Tut_Lobby_v4";
+        private const string KeyRocketStart      = "BR4_Tut_Rocket_v4";
+        private const string KeyOneThumbSteer    = "BR4_Tut_Steer_v4";
+        private const string KeyRightGasStep     = "BR4_Tut_RightGas_v4";
+        private const string KeyLeftDriftStep    = "BR4_Tut_LeftDrift_v4";
+        private const string KeyAeroWhip         = "BR4_Tut_Whip_v4";
+        private const string KeyManualNitro      = "BR4_Tut_Nitro_v4";
+        private const string KeyAtkSpinStep      = "BR4_Tut_AtkSpin_v4";
+        private const string KeyTacticalWeapon   = "BR4_Tut_Weapon_v4";
+        private const string KeyFirstRaceDone    = "BR4_Tut_Race1Done_v4";
+        private const string KeyGarageOpenDock   = "BR4_Tut_GarageDock_v4";
+        private const string KeyGaragePartTap    = "BR4_Tut_GaragePart_v4";
+        private const string KeyGarageChipsTap   = "BR4_Tut_GarageChips_v4";
+        private const string KeyGarageArsenalTap = "BR4_Tut_GarageArs_v4";
+        private const string KeyStarterGiftGiven = "BR4_Tut_StarterGift_v4";
 
         public const int TotalHandbookPages = 4;
 
@@ -111,6 +113,7 @@ namespace BikeRun
             PlayerPrefs.SetInt(KeyLobbyWelcome, 0);
             PlayerPrefs.SetInt(KeyRocketStart, 0);
             PlayerPrefs.SetInt(KeyOneThumbSteer, 0);
+            PlayerPrefs.SetInt(KeyRightGasStep, 0);
             PlayerPrefs.SetInt(KeyLeftDriftStep, 0);
             PlayerPrefs.SetInt(KeyAeroWhip, 0);
             PlayerPrefs.SetInt(KeyManualNitro, 0);
@@ -365,18 +368,52 @@ namespace BikeRun
             // =========================================================================
             if (autoMode)
             {
-                // LESSON 1/3: HOLD LEFT HALF TO DRIFT (+Nitro!)
-                if (!IsDone(KeyLeftDriftStep) && gm.RaceTimer >= 0.85f)
+                // LESSON 1/4: HOLD RIGHT HALF TO ACCELERATE & AUTO-STEER (Release = Stop!)
+                if (!IsDone(KeyRightGasStep) && gm.RaceTimer >= 0.20f)
+                {
+                    if (_activeKey != KeyRightGasStep && !HasActivePrompt)
+                    {
+                        _steerLearnAccum = 0f;
+                        TriggerFingerTutorial(
+                            KeyRightGasStep,
+                            "BƯỚC 1/4 • GIỮ BÊN PHẢI ĐỂ GA & TỰ LÁI!",
+                            "STEP 1/4 • HOLD RIGHT HALF FOR GAS & AUTO-STEER!",
+                            "ẤN & GIỮ NỬA MÀN PHẢI để xe tăng tốc, tự ôm cua & né cột! (Thả ngón tay ra xe sẽ phanh dừng lại)",
+                            "PRESS & HOLD the RIGHT HALF to accelerate, auto-carve & dodge! (Releasing stops the bike)",
+                            "ẤN GIỮ BÊN PHẢI = GA!", "HOLD RIGHT HALF = GAS!",
+                            TutorialHighlightTarget.SplitScreenRightHalf,
+                            TutorialFingerGesture.HoldRightHalfZone,
+                            10.0f);
+                    }
+
+                    if (_activeKey == KeyRightGasStep)
+                    {
+                        if (bike.IsActivelyDriving && !bike.IsDrifting && bike.currentSpeed > 6.5f)
+                        {
+                            _steerLearnAccum += unscaledDt;
+                            if (_steerLearnAccum >= 0.65f)
+                            {
+                                MarkDone(KeyRightGasStep);
+                                _steerLearnAccum = 0f;
+                                _stepGapCooldown = 0.85f;
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                // LESSON 2/4: HOLD LEFT HALF TO DRIFT (+Nitro!)
+                if (!IsDone(KeyLeftDriftStep) && bike.currentSpeed > 8.0f)
                 {
                     if (_activeKey != KeyLeftDriftStep && !HasActivePrompt && _stepGapCooldown <= 0f)
                     {
                         _steerLearnAccum = 0f;
                         TriggerFingerTutorial(
                             KeyLeftDriftStep,
-                            "HƯỚNG DẪN 1/3 • GIỮ BÊN TRÁI ĐỂ DRIFT",
-                            "TUTORIAL 1/3 • HOLD LEFT HALF TO DRIFT",
-                            "Xe tự động ga & ôm cua! Hãy ẤN GIỮ NỬA MÀN HÌNH BÊN TRÁI để văng đuôi Drift sạc đầy bình Nitro!",
-                            "Bike auto-drives & carves! PRESS & HOLD the LEFT HALF of the screen to Drift and charge Nitro!",
+                            "BƯỚC 2/4 • GIỮ BÊN TRÁI ĐỂ DRIFT SẠC NITRO",
+                            "STEP 2/4 • HOLD LEFT HALF TO DRIFT (+NITRO)",
+                            "ẤN GIỮ NỬA MÀN TRÁI để văng đuôi Drift ôm cua & sạc đầy thanh Nitro!",
+                            "PRESS & HOLD the LEFT HALF of the screen to Drift and rapidly charge Nitro!",
                             "ẤN GIỮ NỬA TRÁI = DRIFT!", "HOLD LEFT HALF = DRIFT!",
                             TutorialHighlightTarget.SplitScreenLeftHalf,
                             TutorialFingerGesture.HoldLeftHalfZone,
@@ -401,7 +438,7 @@ namespace BikeRun
                                 _stepGapCooldown = 0.85f;
                             }
                         }
-                        else if (gm.RaceTimer > 8.5f)
+                        else if (_promptTimer <= 0.15f)
                         {
                             _slowMoTimer = 0f;
                             MarkDone(KeyLeftDriftStep);
@@ -413,8 +450,8 @@ namespace BikeRun
                     return;
                 }
 
-                // LESSON 2/3: TAP RIGHT HALF TO FIRE NITRO / 2X SHOCKWAVE!
-                if (!IsDone(KeyManualNitro) && _stepGapCooldown <= 0f)
+                // LESSON 3/4: TAP [NITRO] BOX OR DOUBLE-TAP RIGHT HALF FOR NITRO / SHOCKWAVE!
+                if (!IsDone(KeyManualNitro) && _stepGapCooldown <= 0f && bike.currentSpeed > 6.0f)
                 {
                     if (!bike.CanManualNitro && !bike.IsNitroOverdrive)
                         bike.AddNitro(45f);
@@ -423,13 +460,13 @@ namespace BikeRun
                     {
                         TriggerFingerTutorial(
                             KeyManualNitro,
-                            "HƯỚNG DẪN 2/3 • CHẠM BÊN PHẢI BẮN NITRO!",
-                            "TUTORIAL 2/3 • TAP RIGHT HALF FOR NITRO!",
-                            "Thanh Nitro trên đỉnh đã đầy! CHẠM NỬA MÀN PHẢI để bứt tốc (hoặc NHẤP ĐÚP 2 LẦN nổ Shockwave tím)!",
-                            "Top Nitro bar is ready! TAP the RIGHT HALF for Nitro (or DOUBLE-TAP RIGHT for Purple Shockwave)!",
-                            "CHẠM NỬA PHẢI = NITRO!", "TAP RIGHT HALF = NITRO!",
-                            TutorialHighlightTarget.SplitScreenRightHalf,
-                            TutorialFingerGesture.TapRightHalfZone,
+                            "BƯỚC 3/4 • BẤM Ô [NITRO] HOẶC NHẤP ĐÚP PHẢI!",
+                            "STEP 3/4 • TAP [NITRO] OR DOUBLE-TAP RIGHT!",
+                            "Chạm ô [NITRO] góc dưới phải (hoặc NHẤP ĐÚP BÊN PHẢI) để bứt tốc phản lực & Shockwave tím!",
+                            "Tap the [NITRO] panel at bottom-right (or DOUBLE-TAP RIGHT) for Nitro & Purple Shockwave!",
+                            "BẤM [NITRO]!", "TAP [NITRO]!",
+                            TutorialHighlightTarget.HudNitroButton,
+                            TutorialFingerGesture.TapButton,
                             7.5f,
                             slowMoSec: 5.5f);
                     }
@@ -449,16 +486,16 @@ namespace BikeRun
                     return;
                 }
 
-                // LESSON 3/3: TAP FLAT [ATK] BUTTON FOR 360° SPIN KNOCKDOWN & WEAPON THROW!
-                if (!IsDone(KeyAtkSpinStep) && _stepGapCooldown <= 0f)
+                // LESSON 4/4: TAP FLAT [ATK] BUTTON FOR 360° SPIN KNOCKDOWN & WEAPON THROW!
+                if (!IsDone(KeyAtkSpinStep) && _stepGapCooldown <= 0f && bike.currentSpeed > 6.0f)
                 {
                     if (_activeKey != KeyAtkSpinStep && !HasActivePrompt)
                     {
                         _atkStepStartedWithWeapon = bike.HasHeldTacticalItem;
                         TriggerFingerTutorial(
                             KeyAtkSpinStep,
-                            "HƯỚNG DẪN 3/3 • BẤM [ATK] HÚC 360° & NÉM ĐỒ!",
-                            "TUTORIAL 3/3 • TAP [ATK] FOR 360° & WEAPONS!",
+                            "BƯỚC 4/4 • BẤM [ATK] HÚC 360° & NÉM VŨ KHÍ!",
+                            "STEP 4/4 • TAP [ATK] FOR 360° & WEAPONS!",
                             "Chạm nút [ATK] góc phải (hoặc nhấp đúp bên Trái) để XOAY 360° húc văng đối thủ & khai hỏa Vũ khí!",
                             "Tap the [ATK] button (or double-tap Left) to execute a 360° SPIN Knockdown & fire Tactical Weapons!",
                             "BẤM [ATK]!", "TAP [ATK]!",
@@ -603,16 +640,16 @@ namespace BikeRun
                     return vi
                         ? new HandbookSlideData
                         {
-                            HeaderTitle = "1/4 • ASPHALT 9 TOUCHDRIVE (CHỈ BẤM TRÁI & PHẢI)",
-                            SubHeader   = "Mặc định chế độ TOUCHDRIVE A9 tối giản 2 ngón cái (có thể đổi Lái Thủ Công trong Cài Đặt):",
-                            Bullet1Title = "1. XE TỰ ĐỘNG GA, ÔM CUA & NÉ VẬT CẢN",
-                            Bullet1Body  = "Xe tự bám cua mượt mà, tự lách cột/đạn ném & đón Item (vẫn có thể vuốt ngang nếu muốn chủ động ép hướng).",
-                            Bullet2Title = "2. NỬA MÀN TRÁI: GIỮ PHANH DRIFT & NGẮT NITRO",
-                            Bullet2Body  = "Chạm giữ bất kỳ đâu bên NỬA TRÁI để văng đuôi Drift sạc đầy bình Nitro (chạm nhẹ Trái giúp ngắt & giữ lại Nitro dư!).",
-                            Bullet3Title = "3. NHẤP ĐÚP NỬA TRÁI (2X): XOAY 360° HÚC ĐỊCH!",
-                            Bullet3Body  = "Nhấp đúp nhanh bên TRÁI để xoay xe 360° húc văng mọi đối thủ xung quanh, gạt đòn ném địch & khai hỏa Vũ khí đang giữ!",
-                            Bullet4Title = "4. NỬA MÀN PHẢI: NITRO & NHẤP ĐÚP SHOCKWAVE TÍM",
-                            Bullet4Body  = "Chạm NỬA PHẢI để đốt Nitro; sạc đầy vạch hoặc NHẤP ĐÚP PHẢI (2X) để nổ SHOCKWAVE TÍM bật Khiên & tốc độ cực đại!"
+                            HeaderTitle = "1/4 • TOUCHDRIVE A9 (CHẠM GIỮ ĐỂ TỰ LÁI)",
+                            SubHeader   = "Xe chỉ chạy & tự lái khi bạn chạm giữ màn hình — thả tay ra xe tự dừng:",
+                            Bullet1Title = "1. ẤN GIỮ NỬA MÀN PHẢI: ĐẠP GA & TỰ LÁI",
+                            Bullet1Body  = "Giữ ngón tay bên NỬA PHẢI để xe tăng tốc 100%, tự bám cua, tự né cột & ăn Item (thả tay xe dừng về 0 km/h).",
+                            Bullet2Title = "2. ẤN GIỮ NỬA MÀN TRÁI: PHANH DRIFT SẠC NITRO",
+                            Bullet2Body  = "Giữ bên NỬA TRÁI để văng đuôi Drift sạc nhanh thanh Nitro (chạm nhẹ Trái giúp ngắt & giữ lại Nitro dư!).",
+                            Bullet3Title = "3. NÚT [ATK] HOẶC NHẤP ĐÚP TRÁI: XOAY 360° & VŨ KHÍ",
+                            Bullet3Body  = "Bấm nút [ATK] góc phải (hoặc nhấp đúp Trái) để Xoay 360° húc văng địch xung quanh, gạt đạn & ném Vũ khí!",
+                            Bullet4Title = "4. Ô [NITRO] HOẶC NHẤP ĐÚP PHẢI: NITRO & SHOCKWAVE",
+                            Bullet4Body  = "Bấm ô [NITRO] góc dưới phải (hoặc nhấp đúp Phải) để bắn Nitro; đầy bình nổ SHOCKWAVE TÍM bật Khiên!"
                         }
                         : new HandbookSlideData
                         {

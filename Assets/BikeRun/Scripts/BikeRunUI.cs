@@ -1600,10 +1600,10 @@ namespace BikeRun
             _a9RightEdgePulseImg.color = new Color(0.18f, 0.90f, 1f, 0f);
             _a9RightEdgePulseImg.raycastTarget = false;
 
-            // Bottom-Left Minimalist Translucent Strip (248 x 60px, non-blocking!)
+            // Bottom-Left Minimalist Translucent Strip (Hold Left Half = Drift + Nitro Charge; 2x Left = 360° Spin!)
             _a9LeftZoneBgImg = CreateSlicedFrame("A9LeftPedalStrip", _a9SplitZonesRootGo.transform, _a9FlatGlassSprite,
-                new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(24, 24), new Vector2(252, 60));
-            _a9LeftZoneBgImg.color = new Color(0.03f, 0.05f, 0.10f, 0.34f);
+                new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(24, 24), new Vector2(252, 62));
+            _a9LeftZoneBgImg.color = new Color(0.03f, 0.05f, 0.10f, 0.36f);
             _a9LeftZoneBgImg.raycastTarget = false;
 
             _a9LeftZoneBarImg = CreateSimpleImage("A9LeftAccent", _a9LeftZoneBgImg.transform, _fallbackSprite,
@@ -1612,16 +1612,34 @@ namespace BikeRun
             _a9LeftZoneBarImg.raycastTarget = false;
 
             _a9LeftZoneIconImg = CreateIcon("A9LeftIc", _a9LeftZoneBgImg.transform, _icBrakes, new Vector2(0, 0.5f), new Vector2(26, 1), new Vector2(30, 30));
-            _a9LeftZoneTitleTxt = CreateGameText("A9LeftTitle", _a9LeftZoneBgImg.transform, "PHANH • DRIFT", 17, Color.white, TextAnchor.LowerLeft);
-            StretchRect(_a9LeftZoneTitleTxt.rectTransform, 48, 10, 26, 4);
-            _a9LeftZoneSubTxt = CreateGameText("A9LeftSub", _a9LeftZoneBgImg.transform, "2X TRÁI • XOAY 360°", 13, new Color(0.78f, 0.88f, 1f, 0.78f), TextAnchor.UpperLeft);
-            StretchRect(_a9LeftZoneSubTxt.rectTransform, 48, 10, 5, 32);
+            _a9LeftZoneTitleTxt = CreateGameText("A9LeftTitle", _a9LeftZoneBgImg.transform, "GIỮ TRÁI • DRIFT", 16, Color.white, TextAnchor.LowerLeft);
+            StretchRect(_a9LeftZoneTitleTxt.rectTransform, 48, 8, 27, 4);
+            _a9LeftZoneSubTxt = CreateGameText("A9LeftSub", _a9LeftZoneBgImg.transform, "SẠC NITRO • 2X XOAY 360°", 12, new Color(0.78f, 0.88f, 1f, 0.80f), TextAnchor.UpperLeft);
+            StretchRect(_a9LeftZoneSubTxt.rectTransform, 48, 8, 5, 33);
 
-            // Bottom-Right Minimalist Translucent Strip (248 x 60px, non-blocking!)
+            // Bottom-Right Flat Smoked-Glass [NITRO] Button (1-Tap = Fire Nitro / Shockwave + Hold = Keep Driving seamlessly!)
             _a9RightZoneBgImg = CreateSlicedFrame("A9RightPedalStrip", _a9SplitZonesRootGo.transform, _a9FlatGlassSprite,
-                new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24, 24), new Vector2(252, 60));
-            _a9RightZoneBgImg.color = new Color(0.03f, 0.05f, 0.10f, 0.34f);
-            _a9RightZoneBgImg.raycastTarget = false;
+                new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24, 24), new Vector2(252, 62));
+            _a9RightZoneBgImg.color = new Color(0.03f, 0.06f, 0.12f, 0.46f);
+            _a9RightZoneBgImg.raycastTarget = true;
+
+            var rightNitroTrig = _a9RightZoneBgImg.gameObject.AddComponent<EventTrigger>();
+            AddHoldEventTrigger(rightNitroTrig, EventTriggerType.PointerDown, () =>
+            {
+                if (_gm != null && _gm.PlayerBike != null)
+                {
+                    _gm.PlayerBike.SetRightNitroHudHeld(true);
+                    _gm.PlayerBike.TryActivateManualNitro();
+                }
+            });
+            Action releaseRightNitro = () =>
+            {
+                if (_gm != null && _gm.PlayerBike != null)
+                    _gm.PlayerBike.SetRightNitroHudHeld(false);
+            };
+            AddHoldEventTrigger(rightNitroTrig, EventTriggerType.PointerUp, releaseRightNitro);
+            AddHoldEventTrigger(rightNitroTrig, EventTriggerType.PointerExit, releaseRightNitro);
+            AddHoldEventTrigger(rightNitroTrig, EventTriggerType.Cancel, releaseRightNitro);
 
             _a9RightZoneBarImg = CreateSimpleImage("A9RightAccent", _a9RightZoneBgImg.transform, _fallbackSprite,
                 new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(0, 3));
@@ -1629,10 +1647,10 @@ namespace BikeRun
             _a9RightZoneBarImg.raycastTarget = false;
 
             _a9RightZoneIconImg = CreateIcon("A9RightIc", _a9RightZoneBgImg.transform, _icBolt, new Vector2(1, 0.5f), new Vector2(-26, 1), new Vector2(30, 30));
-            _a9RightZoneTitleTxt = CreateGameText("A9RightTitle", _a9RightZoneBgImg.transform, "NITRO", 17, Color.white, TextAnchor.LowerRight);
-            StretchRect(_a9RightZoneTitleTxt.rectTransform, 10, 48, 26, 4);
-            _a9RightZoneSubTxt = CreateGameText("A9RightSub", _a9RightZoneBgImg.transform, "2X PHẢI • SHOCKWAVE", 13, new Color(0.78f, 0.88f, 1f, 0.78f), TextAnchor.UpperRight);
-            StretchRect(_a9RightZoneSubTxt.rectTransform, 10, 48, 5, 32);
+            _a9RightZoneTitleTxt = CreateGameText("A9RightTitle", _a9RightZoneBgImg.transform, "[NITRO] BẤM / 2X PHẢI", 16, Color.white, TextAnchor.LowerRight);
+            StretchRect(_a9RightZoneTitleTxt.rectTransform, 8, 48, 27, 4);
+            _a9RightZoneSubTxt = CreateGameText("A9RightSub", _a9RightZoneBgImg.transform, "GIỮ NỬA PHẢI: GA & TỰ LÁI", 12, new Color(0.78f, 0.88f, 1f, 0.80f), TextAnchor.UpperRight);
+            StretchRect(_a9RightZoneSubTxt.rectTransform, 8, 48, 5, 33);
 
             // Flat Slipstream Badge
             var draftBg = CreateSlicedFrame("DraftRibbon", _hudPanel.transform, _a9FlatGlassSprite,
@@ -1648,6 +1666,12 @@ namespace BikeRun
             var weaponBtn = CreateSpriteButton("TacticalWeaponSlamBtn", _hudPanel.transform, _a9FlatGlassSprite, "", 17, Color.white,
                 new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24, 96), new Vector2(252, 66),
                 () => { if (_gm != null) _gm.TryTriggerAttackAction(); }, idlePulse: false);
+            var atkHoldTrig = weaponBtn.gameObject.AddComponent<EventTrigger>();
+            AddHoldEventTrigger(atkHoldTrig, EventTriggerType.PointerDown, () => { if (_gm?.PlayerBike != null) _gm.PlayerBike.SetAtkHudHeld(true); });
+            Action releaseAtkHold = () => { if (_gm?.PlayerBike != null) _gm.PlayerBike.SetAtkHudHeld(false); };
+            AddHoldEventTrigger(atkHoldTrig, EventTriggerType.PointerUp, releaseAtkHold);
+            AddHoldEventTrigger(atkHoldTrig, EventTriggerType.PointerExit, releaseAtkHold);
+            AddHoldEventTrigger(atkHoldTrig, EventTriggerType.Cancel, releaseAtkHold);
             _tacticalWeaponGo = weaponBtn.gameObject;
             _tacticalWeaponBtn = weaponBtn;
             _tacticalWeaponJuice = weaponBtn.GetComponent<BikeRunButtonJuice>();
@@ -2456,8 +2480,8 @@ namespace BikeRun
             _setGuideBtnImg.sprite = autoDrv ? _rectGreen : _rectBlue;
             _setGuideBtnTxt.text = autoDrv ? (vi ? "TOUCHDRIVE A9" : "TOUCHDRIVE") : (vi ? "LÁI THỦ CÔNG" : "MANUAL");
             _setGuideSubTxt.text = vi
-                ? (autoDrv ? "CHẠM TRÁI = DRIFT / 2X XOAY 360° • CHẠM PHẢI = NITRO / SHOCKWAVE" : "GIỮ MÀN HÌNH TĂNG TỐC • KÉO NGÓN TAY ĐỂ CUA")
-                : (autoDrv ? "LEFT HALF = DRIFT / 2X 360° SPIN • RIGHT HALF = NITRO / SHOCKWAVE" : "HOLD SCREEN FOR GAS • DRAG THUMB TO STEER");
+                ? (autoDrv ? "GIỮ PHẢI = GA & TỰ LÁI (2X/Ô NITRO) • GIỮ TRÁI = DRIFT • THẢ TAY DỪNG" : "GIỮ MÀN HÌNH TĂNG TỐC • KÉO NGÓN TAY ĐỂ CUA")
+                : (autoDrv ? "HOLD RIGHT = GAS & AUTO-STEER • HOLD LEFT = DRIFT • RELEASE = STOP" : "HOLD SCREEN FOR GAS • DRAG THUMB TO STEER");
             _setGuideSubTxt.color = autoDrv ? ColEmerald : ColCyanNeon;
 
             RefreshResetConfirmButton();
@@ -2709,6 +2733,24 @@ namespace BikeRun
                 _tutorialTouchRippleRect.anchoredPosition = Vector2.zero;
                 _tutorialTouchRippleRect.localScale = Vector3.one * Mathf.Lerp(0.55f, 1.35f, wave);
                 _tutorialTouchRippleImg.color = new Color(0.85f, 1f, 0.92f, (1f - wave) * 0.52f);
+            }
+            else if (gesture == TutorialFingerGesture.HoldRightHalfZone)
+            {
+                // Pointing hand presses & holds clearly inside the illuminated RIGHT HALF of the screen (Gas & Auto-Steer)!
+                _tutorialGestureRootRect.anchoredPosition = new Vector2(258f, 340f);
+                _tutorialFingerTagRect.anchoredPosition = new Vector2(-20f, 88f);
+                _tutorialFingerTagRect.sizeDelta = new Vector2(346f, 54f);
+
+                float press = 0.85f + Mathf.Sin(ut * 7f) * 0.04f;
+                _tutorialHandRect.anchoredPosition = new Vector2(Mathf.Sin(ut * 16f) * 1.5f, 0f);
+                _tutorialHandRect.localScale = Vector3.one * press;
+                _tutorialHandRect.localRotation = Quaternion.Euler(0f, 0f, 10f);
+                _tutorialHandImg.color = Color.white;
+
+                float wave = (ut * 1.9f) % 1.0f;
+                _tutorialTouchRippleRect.anchoredPosition = Vector2.zero;
+                _tutorialTouchRippleRect.localScale = Vector3.one * Mathf.Lerp(0.55f, 1.45f, wave);
+                _tutorialTouchRippleImg.color = new Color(0.20f, 0.96f, 0.65f, (1f - wave) * 0.68f);
             }
             else if (gesture == TutorialFingerGesture.HoldLeftHalfZone)
             {
@@ -3615,7 +3657,7 @@ namespace BikeRun
             if (_hintText != null)
             {
                 _hintText.text = BikeRunSettings.AutoDriveEnabled
-                    ? BikeRunLocalization.Tr("TRÁI: DRIFT (2X XOAY 360°)  •  PHẢI: NITRO (2X SHOCKWAVE)", "LEFT: DRIFT (2X 360° SPIN)  •  RIGHT: NITRO (2X SHOCKWAVE)")
+                    ? BikeRunLocalization.Tr("GIỮ NỬA PHẢI = GA & TỰ LÁI  •  GIỮ TRÁI = DRIFT  •  BẤM [NITRO] & [ATK]", "HOLD RIGHT = GAS & AUTO-STEER  •  HOLD LEFT = DRIFT  •  TAP [NITRO] & [ATK]")
                     : BikeRunLocalization.Tr("GIỮ ĐỂ TĂNG TỐC • TRƯỢT NGANG ĐỂ LÁI & NÉ ĐÒN!", "HOLD TO ACCELERATE • SLIDE LEFT/RIGHT TO STEER!");
             }
             _calloutGroup.alpha = 0f;
@@ -3777,13 +3819,13 @@ namespace BikeRun
                     _a9LeftZoneBgImg.color = rivalAdjacent ? new Color(0.28f, 0.08f, 0.08f, 0.46f) : new Color(0.03f, 0.05f, 0.10f, 0.32f);
                     _a9LeftZoneBarImg.color = rivalAdjacent ? ColFlame : new Color(1f, 0.58f, 0.18f, 0.65f);
                     _a9LeftZoneIconImg.sprite = _icBrakes;
-                    _a9LeftZoneTitleTxt.text = vi ? "PHANH • DRIFT" : "BRAKE • DRIFT";
+                    _a9LeftZoneTitleTxt.text = vi ? "GIỮ TRÁI • DRIFT" : "HOLD LEFT • DRIFT";
                     _a9LeftZoneSubTxt.text = rivalAdjacent
                         ? (vi ? "2X TRÁI • XOAY 360° HẠ ĐỊCH!" : "2X LEFT • 360° KNOCKDOWN!")
-                        : (vi ? "2X TRÁI • XOAY 360°" : "2X LEFT • 360° SPIN");
+                        : (vi ? "SẠC NITRO • 2X XOAY 360°" : "CHARGE NITRO • 2X 360°");
                 }
 
-                // Right Half Minimalist Strip + Edge Glow
+                // Right Half Tappable & Holdable [NITRO] Strip + Edge Glow
                 bool rightActive = bike.IsRightTouchActive;
                 Color rightEdgeCol = (bike.IsShockwaveNitro || shockReady) ? shockwaveViolet : ColCyanNeon;
                 if (_a9RightEdgePulseImg != null)
@@ -3791,45 +3833,43 @@ namespace BikeRun
 
                 if (bike.IsShockwaveNitro)
                 {
-                    _a9RightZoneBgImg.color = new Color(0.32f, 0.06f, 0.44f, 0.58f);
+                    _a9RightZoneBgImg.color = new Color(0.32f, 0.06f, 0.44f, 0.62f);
                     _a9RightZoneBarImg.color = shockwaveViolet;
                     _a9RightZoneIconImg.sprite = _icBolt;
                     _a9RightZoneTitleTxt.text = "SHOCKWAVE!";
-                    _a9RightZoneSubTxt.text = vi ? "KHIÊN + TỐC ĐỘ TỐI ĐA" : "SHIELD + MAX OVERDRIVE";
+                    _a9RightZoneSubTxt.text = vi ? "GIỮ PHẢI ĐỂ DUY TRÌ GA" : "HOLD RIGHT TO KEEP DRIVING";
                 }
                 else if (bike.IsNitroOverdrive)
                 {
-                    _a9RightZoneBgImg.color = new Color(0.06f, 0.24f, 0.38f, 0.52f);
+                    _a9RightZoneBgImg.color = new Color(0.06f, 0.24f, 0.38f, 0.56f);
                     _a9RightZoneBarImg.color = canFire ? shockwaveViolet : ColFlame;
                     _a9RightZoneIconImg.sprite = _icBolt;
-                    _a9RightZoneTitleTxt.text = vi ? "ĐANG ĐỐT NITRO" : "NITRO ACTIVE";
-                    _a9RightZoneSubTxt.text = canFire
-                        ? (vi ? "BẤM PHẢI -> SHOCKWAVE!" : "TAP RIGHT -> SHOCKWAVE!")
-                        : (vi ? "CHẠM TRÁI ĐỂ NGẮT" : "TAP LEFT TO CANCEL");
+                    _a9RightZoneTitleTxt.text = canFire ? (vi ? "[BẤM NỮA -> SHOCKWAVE!]" : "[TAP -> SHOCKWAVE!]") : (vi ? "ĐANG ĐỐT NITRO!" : "NITRO ACTIVE!");
+                    _a9RightZoneSubTxt.text = vi ? "GIỮ PHẢI ĐỂ GA • TRÁI NGẮT" : "HOLD RIGHT FOR GAS • LEFT CUT";
                 }
                 else if (shockReady && canFire)
                 {
-                    _a9RightZoneBgImg.color = new Color(0.28f, 0.06f, 0.38f, 0.50f);
+                    _a9RightZoneBgImg.color = new Color(0.30f, 0.06f, 0.40f, 0.60f);
                     _a9RightZoneBarImg.color = shockwaveViolet;
                     _a9RightZoneIconImg.sprite = _icBolt;
-                    _a9RightZoneTitleTxt.text = "SHOCKWAVE 100%";
-                    _a9RightZoneSubTxt.text = vi ? "CHẠM PHẢI KÍCH HOẠT!" : "TAP RIGHT TO IGNITE!";
+                    _a9RightZoneTitleTxt.text = vi ? "[SHOCKWAVE!] BẤM NGAY" : "[SHOCKWAVE!] TAP NOW";
+                    _a9RightZoneSubTxt.text = vi ? "BẤM Ô NÀY HOẶC 2X PHẢI!" : "TAP HERE OR 2X RIGHT!";
                 }
                 else if (canFire)
                 {
-                    _a9RightZoneBgImg.color = new Color(0.04f, 0.14f, 0.24f, 0.40f);
+                    _a9RightZoneBgImg.color = new Color(0.05f, 0.16f, 0.28f, 0.52f);
                     _a9RightZoneBarImg.color = ColGold;
                     _a9RightZoneIconImg.sprite = _icNitroCan;
-                    _a9RightZoneTitleTxt.text = $"NITRO {Mathf.RoundToInt(bike.nitroCharge)}%";
-                    _a9RightZoneSubTxt.text = vi ? "CHẠM PHẢI • 2X SHOCKWAVE" : "TAP RIGHT • 2X SHOCKWAVE";
+                    _a9RightZoneTitleTxt.text = vi ? $"[NITRO {Mathf.RoundToInt(bike.nitroCharge)}%] BẤM / 2X" : $"[NITRO {Mathf.RoundToInt(bike.nitroCharge)}%] TAP / 2X";
+                    _a9RightZoneSubTxt.text = vi ? "GIỮ NỬA PHẢI: GA & TỰ LÁI" : "HOLD RIGHT: GAS & AUTO-STEER";
                 }
                 else
                 {
-                    _a9RightZoneBgImg.color = new Color(0.03f, 0.05f, 0.10f, 0.28f);
-                    _a9RightZoneBarImg.color = new Color(0.20f, 0.72f, 0.95f, 0.38f);
+                    _a9RightZoneBgImg.color = new Color(0.03f, 0.05f, 0.10f, 0.36f);
+                    _a9RightZoneBarImg.color = rightActive ? ColEmerald : new Color(0.20f, 0.72f, 0.95f, 0.42f);
                     _a9RightZoneIconImg.sprite = _icNitroCan;
-                    _a9RightZoneTitleTxt.text = $"NITRO {Mathf.RoundToInt(bike.nitroCharge)}%";
-                    _a9RightZoneSubTxt.text = vi ? "GIỮ TRÁI DRIFT ĐỂ SẠC" : "HOLD LEFT DRIFT TO CHARGE";
+                    _a9RightZoneTitleTxt.text = vi ? "GIỮ PHẢI • GA & TỰ LÁI" : "HOLD RIGHT • AUTO-DRIVE";
+                    _a9RightZoneSubTxt.text = vi ? $"NITRO {Mathf.RoundToInt(bike.nitroCharge)}% (GIỮ TRÁI ĐỂ SẠC)" : $"NITRO {Mathf.RoundToInt(bike.nitroCharge)}% (DRIFT TO CHARGE)";
                 }
             }
             else if (!autoMode && _nitroFireBtn != null)
