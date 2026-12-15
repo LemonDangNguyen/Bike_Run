@@ -25,7 +25,7 @@
   - `Turbo Blitz` (Đua tính giờ xuyên Cổng Turbo & Vòng Bay cộng giây)
   - `Boss Duel` (Đấu Trùm cuối chương có 3 Giáp HP, rải Mìn điện & ném vũ khí)
 - **Cơ Chế Lái `Asphalt TouchDrive Remix` (Mặc Định) + Tùy Chọn `Lái Thủ Công` & Vật Lý Ragdoll:**
-  - **Tự Lái Asphalt (`TouchDrive`, mặc định BẬT):** Xe tự động ga và bám cua mượt không lo văng khỏi đường; vuốt ngang hoặc bấm **`< / >`** để chuyển 3 làn chiến thuật; giữ nút **`PHANH DRIFT`** (trái) để văng đuôi tóe lửa sạc nhanh bình Nitro; bấm nút **`ATK`** (phải trên) để đạp ngã đối thủ tầm gần / gạt đạn hoặc ném Vũ khí; bấm **`NITRO`** (nhấp đúp hoặc đầy bình nổ **`SHOCKWAVE`** tím bật Khiên + hất văng đối thủ!).
+  - **Tự Lái Thông Minh (`TouchDrive`, mặc định BẬT):** Không có nút rẽ rườm rà — xe tự động ga, tự bám cua, tự lách né cột/đạn ném và đón vật phẩm (vẫn hỗ trợ trượt nhẹ màn hình khi muốn ép hướng); góc trái chỉ có 1 cụm **`DRIFT`** đồng bộ đối xứng với cụm **`NITRO` + `ATK`** góc phải, giải phóng 100% tầm nhìn giữa đường đua.
   - **Chế độ Lái Thủ Công (bật/tắt trong `Cài Đặt`):** Chạm giữ màn hình để ga (thả tay xe tự phanh dừng hẳn `< 0.85s`) và trượt ngang để tự bẻ lái.
   - **Vật lý ngã xe văng người (`TriggerCrashEjection`):** Khi đâm rào chắn, cột trụ hoặc trúng Búa chiến/Mìn (mà không có Khiên/Nitro), xe đổ rạp `76°` trượt ma sát trên mặt đường, còn nhân vật bị hất bay qua ghi-đông, lộn nhào ragdoll đập nảy trên mặt nhựa đường rồi mới leo lại lên xe (áp dụng cho cả Người chơi lẫn 7 AI Rivals).
 - **Chiến Đấu Vũ Khí 3D 2 Chiều & Hào Quang HDR Bloom:**

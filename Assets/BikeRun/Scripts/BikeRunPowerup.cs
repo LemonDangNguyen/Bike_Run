@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BikeRun
@@ -19,12 +20,25 @@ namespace BikeRun
     /// </summary>
     public class BikeRunPowerup : MonoBehaviour
     {
+        public static readonly List<BikeRunPowerup> ActivePowerups = new List<BikeRunPowerup>();
+
         public BikeRunPowerupType powerupType;
         public Transform counterSpinRing;
         public bool collected;
 
         private Vector3 _basePos;
         private float _phase;
+
+        private void OnEnable()
+        {
+            if (!ActivePowerups.Contains(this))
+                ActivePowerups.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            ActivePowerups.Remove(this);
+        }
 
         public static bool IsTacticalWeapon(BikeRunPowerupType t)
         {

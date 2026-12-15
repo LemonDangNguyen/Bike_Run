@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BikeRun
@@ -9,6 +10,8 @@ namespace BikeRun
     /// </summary>
     public class BikeRunObstacle : MonoBehaviour
     {
+        public static readonly List<BikeRunObstacle> ActiveObstacles = new List<BikeRunObstacle>();
+
         public float distanceAlongTrack;
         public float lateralOffset;
 
@@ -17,6 +20,19 @@ namespace BikeRun
         private Vector3 _knockVel;
         private Vector3 _knockSpin;
         private float _knockLife;
+
+        public bool IsActiveThreat => !_resolved && !_knocked;
+
+        private void OnEnable()
+        {
+            if (!ActiveObstacles.Contains(this))
+                ActiveObstacles.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            ActiveObstacles.Remove(this);
+        }
 
         private void Update()
         {

@@ -112,8 +112,12 @@ namespace BikeRun
         private float _crashDuration = 1.38f;
         private BikeRunRiderIK _cachedRiderIk;
 
-        // Asphalt TouchDrive Auto-Steer + Brake/Drift + 3-Lane Switching + Melee Side-Slam State!
-        private int _touchDriveLaneIndex = 0;       // -1 = Left Lane, 0 = Center Apex, +1 = Right Lane
+        // Asphalt Auto-Drive State (True hands-free auto-pilot + optional smooth touch nudge, ZERO turn buttons!)
+        private int _touchDriveLaneIndex = 0;
+        private float _autoDriveTargetLat = 0f;
+        private float _autoDriveDecisionTimer = 0f;
+        private float _autoDriveManualOffset = 0f;
+        private float _autoDriveManualOverrideTimer = 0f;
         private bool _isBrakeDriftButtonHeld;
         private bool _isCountdownRevButtonHeld;
         private bool _isDrifting;
@@ -319,6 +323,10 @@ namespace BikeRun
             _isNitroOverdrive = false;
             _isShockwaveNitro = false;
             _touchDriveLaneIndex = 0;
+            _autoDriveTargetLat = startLane;
+            _autoDriveDecisionTimer = 0f;
+            _autoDriveManualOffset = 0f;
+            _autoDriveManualOverrideTimer = 0f;
             _isBrakeDriftButtonHeld = false;
             _isCountdownRevButtonHeld = false;
             _isDrifting = false;
@@ -444,16 +452,85 @@ namespace BikeRun
         public void SwitchTouchDriveLane(int delta)
         {
             if (!controlsEnabled) return;
-            int prev = _touchDriveLaneIndex;
-            _touchDriveLaneIndex = Mathf.Clamp(_touchDriveLaneIndex + (delta > 0 ? 1 : -1), -1, 1);
-            if (_touchDriveLaneIndex != prev)
-                _driftSideSign = delta > 0 ? 1f : -1f;
-
-            // Mid-air lane swipe immediately triggers a stylish Aero Tail-Whip stunt!
+            float maxLat = _track != null ? Mathf.Max(2.5f, _track.HalfTrackWidth - 2.2f) : 4.2f;
+            _autoDriveManualOffset = Mathf.Clamp(_lateralOffset + (delta > 0 ? 3.2f : -3.2f), -maxLat, maxLat);
+            _autoDriveManualOverrideTimer = 1.6f;
             if (!isGrounded && _airTime > 0.05f)
-            {
                 _steerInput = delta > 0 ? 1f : -1f;
+        }
+
+        private float ComputeSmartAutoPilotLateralTarget()
+        {
+            float maxLat = _track != null ? Mathf.Min(4.3f, Mathf.Max(2.4f, _track.HalfTrackWidth - 2.25f)) : 4.0f;
+            // Candidate racing lines across the road width
+            float bestLat = 0f;
+            float bestScore = -99999f;
+
+            for (int c = -2; c <= 2; c++)
+            {
+                float cand = (c * 0.5f) * maxLat;
+                // Mild preference for staying smooth near current line & slight apex center stability
+                float score = -Mathf.Abs(cand - _lateralOffset) * 1.35f - Mathf.Abs(cand) * 0.35f;
+
+                // 1. Dodge Road Barriers & Pillars ahead (3m .. 28m) — and shave just outside 1.6m for Near-Miss Nitro!
+                var obstacles = BikeRunObstacle.ActiveObstacles;
+                for (int i = 0; i < obstacles.Count; i++)
+                {
+                    var ob = obstacles[i];
+                    if (ob == null || !ob.IsActiveThreat) continue;
+                    float dz = ob.distanceAlongTrack - _distanceAlongTrack;
+                    if (dz < 2.0f || dz > 28f) continue;
+                    float dl = Mathf.Abs(cand - ob.lateralOffset);
+                    if (dl < 2.15f)
+                    {
+                        float urgency = Mathf.Lerp(2.2f, 1.0f, dz / 28f);
+                        score -= (2.25f - dl) * 42f * urgency;
+                    }
+                    else if (dl <= 3.3f)
+                    {
+                        score += 2.2f; // Bonus for thrilling Near-Miss shave!
+                    }
+                }
+
+                // 2. Dodge incoming hostile Rival Hammer / Cryo Bomb ground warning zones!
+                var projs = BikeRunCombatProjectile.ActiveProjectiles;
+                for (int i = 0; i < projs.Count; i++)
+                {
+                    var pr = projs[i];
+                    if (pr == null || !pr.IsHostileToPlayer) continue;
+                    float dz = pr.TargetDistance - _distanceAlongTrack;
+                    if (dz < -1.5f || dz > 34f) continue;
+                    float dl = Mathf.Abs(cand - pr.TargetLane);
+                    if (dl < 3.1f)
+                        score -= (3.2f - dl) * 36f;
+                }
+
+                // 3. Weave smoothly toward nearby glowing Item / Weapon Pickups ahead (3m .. 26m)!
+                if (_track != null)
+                {
+                    var pups = BikeRunPowerup.ActivePowerups;
+                    for (int i = 0; i < pups.Count; i++)
+                    {
+                        var pu = pups[i];
+                        if (pu == null || pu.collected || !pu.gameObject.activeInHierarchy) continue;
+                        Vector3 deltaPos = pu.transform.position - _worldPos;
+                        float fwdDot = Vector3.Dot(deltaPos, BikeFlatForward);
+                        if (fwdDot < 2.5f || fwdDot > 26f) continue;
+                        float puLat = _lateralOffset + Vector3.Dot(deltaPos, TrackRight);
+                        float dl = Mathf.Abs(cand - puLat);
+                        if (dl < 2.2f)
+                            score += (2.2f - dl) * 5.5f;
+                    }
+                }
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestLat = cand;
+                }
             }
+
+            return bestLat;
         }
 
         public void TriggerMeleeLungeVisual(float sideSign)
@@ -880,14 +957,17 @@ namespace BikeRun
             }
 
             // =========================================================================
-            // MODE A: ASPHALT TOUCHDRIVE AUTO-STEER & ACTION BUTTONS (Default Mode!)
-            // - Auto-cruise throttle + Auto-cornering along 3 Tactical Lanes (-1 Left, 0 Center, +1 Right)
-            // - Quick horizontal swipe anywhere on open screen (or < / > HUD Lane Buttons) switches lane!
-            // - Hold BRAKE/DRIFT button (or S / Down / Space) to kick tail out & rapidly charge Nitro!
+            // MODE A: TRUE HANDS-FREE ASPHALT AUTO-DRIVE + ACTION PEDALS (Default Mode!)
+            // - NO turn buttons needed! Bike auto-accelerates, auto-carves every curve,
+            //   automatically dodges road barriers & hostile throws, and weaves for items!
+            // - Player focuses purely on DRIFT, ATK, and NITRO/SHOCKWAVE pedals
+            //   (with optional effortless drag anywhere on open screen to nudge line or Aero-Whip mid-air).
             // =========================================================================
             if (BikeRunSettings.AutoDriveEnabled)
             {
-                float swipeThreshPx = Mathf.Max(34f, Screen.width * 0.048f);
+                float dragRangePx = Mathf.Max(120f, Screen.width * 0.28f);
+                bool userNudging = false;
+
                 var tdTouch = Touchscreen.current;
                 if (tdTouch != null)
                 {
@@ -910,10 +990,15 @@ namespace BikeRun
                         else if (_touchSwipeArmed)
                         {
                             float dx = pos.x - _touchSwipeStartPos.x;
-                            if (Mathf.Abs(dx) >= swipeThreshPx)
+                            if (Mathf.Abs(dx) > 10f)
                             {
-                                SwitchTouchDriveLane(dx > 0f ? 1 : -1);
-                                _touchSwipeStartPos = pos; // Allow chaining another swipe without lifting!
+                                userNudging = true;
+                                float maxLat = _track != null ? Mathf.Max(2.5f, _track.HalfTrackWidth - 2.1f) : 4.4f;
+                                _autoDriveManualOffset = Mathf.Clamp(_lateralOffset + (dx / dragRangePx) * 4.8f, -maxLat, maxLat);
+                                _autoDriveManualOverrideTimer = 1.65f;
+                                _touchSwipeStartPos = Vector2.Lerp(_touchSwipeStartPos, pos, dt * 8f);
+                                if (!isGrounded && _airTime > 0.05f)
+                                    _steerInput = Mathf.Clamp(dx / 38f, -1f, 1f);
                             }
                         }
                         break;
@@ -941,10 +1026,15 @@ namespace BikeRun
                     {
                         Vector2 pos = tdMouse.position.ReadValue();
                         float dx = pos.x - _touchSwipeStartPos.x;
-                        if (Mathf.Abs(dx) >= swipeThreshPx)
+                        if (Mathf.Abs(dx) > 8f)
                         {
-                            SwitchTouchDriveLane(dx > 0f ? 1 : -1);
-                            _touchSwipeStartPos = pos;
+                            userNudging = true;
+                            float maxLat = _track != null ? Mathf.Max(2.5f, _track.HalfTrackWidth - 2.1f) : 4.4f;
+                            _autoDriveManualOffset = Mathf.Clamp(_lateralOffset + (dx / dragRangePx) * 4.8f, -maxLat, maxLat);
+                            _autoDriveManualOverrideTimer = 1.65f;
+                            _touchSwipeStartPos = Vector2.Lerp(_touchSwipeStartPos, pos, dt * 8f);
+                            if (!isGrounded && _airTime > 0.05f)
+                                _steerInput = Mathf.Clamp(dx / 38f, -1f, 1f);
                         }
                     }
                     else if (!tdMouse.leftButton.isPressed)
@@ -957,10 +1047,18 @@ namespace BikeRun
                 var tdKb = Keyboard.current;
                 if (tdKb != null)
                 {
-                    if (tdKb.aKey.wasPressedThisFrame || tdKb.leftArrowKey.wasPressedThisFrame)
-                        SwitchTouchDriveLane(-1);
-                    if (tdKb.dKey.wasPressedThisFrame || tdKb.rightArrowKey.wasPressedThisFrame)
-                        SwitchTouchDriveLane(1);
+                    float kbDir = 0f;
+                    if (tdKb.aKey.isPressed || tdKb.leftArrowKey.isPressed) kbDir -= 1f;
+                    if (tdKb.dKey.isPressed || tdKb.rightArrowKey.isPressed) kbDir += 1f;
+                    if (Mathf.Abs(kbDir) > 0.1f)
+                    {
+                        userNudging = true;
+                        float maxLat = _track != null ? Mathf.Max(2.5f, _track.HalfTrackWidth - 2.1f) : 4.4f;
+                        _autoDriveManualOffset = Mathf.Clamp(_lateralOffset + kbDir * 3.6f, -maxLat, maxLat);
+                        _autoDriveManualOverrideTimer = 1.1f;
+                        if (!isGrounded && _airTime > 0.05f)
+                            _steerInput = kbDir;
+                    }
                     if (tdKb.sKey.isPressed || tdKb.downArrowKey.isPressed || tdKb.spaceKey.isPressed)
                         kbDrift = true;
                     if (tdKb.leftShiftKey.wasPressedThisFrame || tdKb.nKey.wasPressedThisFrame || tdKb.wKey.wasPressedThisFrame)
@@ -974,14 +1072,30 @@ namespace BikeRun
                 if (kbDrift && !_isBrakeDriftButtonHeld)
                     _isDrifting = isGrounded && currentSpeed > 8.5f;
 
-                // Compute smooth Auto-Steer command toward the chosen Tactical Lane (-4.4m, 0m, +4.4m)!
-                float laneWidth = _track != null ? Mathf.Min(4.55f, (_track.HalfTrackWidth - 2.15f) * 0.76f) : 4.3f;
-                float targetLat = _touchDriveLaneIndex * laneWidth;
-                float latErr = targetLat - _lateralOffset;
+                if (!userNudging && _autoDriveManualOverrideTimer > 0f)
+                    _autoDriveManualOverrideTimer = Mathf.Max(0f, _autoDriveManualOverrideTimer - dt);
+
+                // Re-evaluate intelligent racing line (obstacle/throw avoidance + item collection) 10x/sec
+                _autoDriveDecisionTimer -= dt;
+                if (_autoDriveDecisionTimer <= 0f)
+                {
+                    _autoDriveDecisionTimer = 0.10f;
+                    _autoDriveTargetLat = ComputeSmartAutoPilotLateralTarget();
+                }
+
+                float desiredLat = _autoDriveManualOverrideTimer > 0f
+                    ? Mathf.Lerp(_autoDriveTargetLat, _autoDriveManualOffset, Mathf.Clamp01(_autoDriveManualOverrideTimer / 0.7f))
+                    : _autoDriveTargetLat;
+
+                _touchDriveLaneIndex = desiredLat < -1.4f ? -1 : (desiredLat > 1.4f ? 1 : 0);
+                if (Mathf.Abs(desiredLat - _lateralOffset) > 0.45f)
+                    _driftSideSign = desiredLat >= _lateralOffset ? 1f : -1f;
+
+                float latErr = desiredLat - _lateralOffset;
                 float autoSteer = isGrounded
-                    ? Mathf.Clamp(latErr * 0.34f, -1f, 1f)
-                    : Mathf.MoveTowards(_steerInput, 0f, dt * 1.8f); // Decay mid-air whip input after jump stunt!
-                _steerInput = Mathf.Lerp(_steerInput, autoSteer, Mathf.Clamp01(dt * 11f));
+                    ? Mathf.Clamp(latErr * 0.36f, -1f, 1f)
+                    : Mathf.MoveTowards(_steerInput, 0f, dt * 1.8f);
+                _steerInput = Mathf.Lerp(_steerInput, autoSteer, Mathf.Clamp01(dt * 10.5f));
                 return;
             }
 

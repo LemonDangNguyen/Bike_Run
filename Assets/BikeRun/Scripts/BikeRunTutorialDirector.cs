@@ -348,14 +348,14 @@ namespace BikeRun
                     {
                         TriggerFingerTutorial(
                             KeyOneThumbSteer,
-                            "TỰ LÁI ASPHALT • VUỐT ĐỔI 3 LÀN & DRIFT!",
-                            "ASPHALT TOUCHDRIVE • SWIPE LANES & DRIFT!",
-                            "Xe TỰ ĐỘNG TĂNG TỐC & ÔM CUA! VUỐT TRÁI/PHẢI (hoặc bấm < >) để đổi làn • Giữ [PHANH DRIFT] để sạc Nitro • Bấm [ATK] đạp ngã đối thủ!",
-                            "Bike AUTO-ACCELERATES & CARVES! SWIPE LEFT/RIGHT (or tap < >) to switch lanes • Hold [DRIFT] to charge Nitro • Tap [ATK] to slam rivals!",
-                            "<<  VUỐT TRÁI / PHẢI ĐỔI LÀN  >>", "<<  SWIPE LEFT / RIGHT FOR LANES  >>",
-                            TutorialHighlightTarget.ThumbZoneCenter,
-                            TutorialFingerGesture.FlickSwipeAirWhip,
-                            7.0f);
+                            "TỰ ĐỘNG LÁI • PHỐI HỢP DRIFT, ATK & NITRO!",
+                            "AUTO-PILOT • MASTER DRIFT, ATK & NITRO!",
+                            "Xe TỰ ĐỘNG GA, ÔM CUA & NÉ CỘT! Giữ [DRIFT] góc trái để văng đuôi sạc Nitro • Bấm [ATK] & [NITRO] bên phải (trượt nhẹ màn hình nếu muốn chọn hướng)!",
+                            "Bike AUTO-DRIVES, CARVES & DODGES! Hold [DRIFT] on the left to charge Nitro • Tap [ATK] & [NITRO] on the right (slide screen anytime to nudge line)!",
+                            "GIỮ DRIFT & BẤM NITRO!", "DRIFT, ATK & NITRO!",
+                            TutorialHighlightTarget.HudNitroButton,
+                            TutorialFingerGesture.TapButton,
+                            6.0f);
                     }
                     else
                     {
@@ -469,12 +469,12 @@ namespace BikeRun
                     return vi
                         ? new HandbookSlideData
                         {
-                            HeaderTitle = "1/4 • TỰ LÁI ASPHALT, DRIFT, ATK & NITRO",
-                            SubHeader   = "Mặc định chế độ TỰ LÁI ASPHALT siêu dễ làm chủ (có thể đổi Lái Thủ Công trong Cài Đặt):",
-                            Bullet1Title = "1. TỰ LÁI ÔM CUA & ĐỔI 3 LÀN (VUỐT HOẶC < >)",
-                            Bullet1Body  = "Xe tự động ga & bám cua. Vuốt ngang bất kỳ đâu hoặc bấm nút < / > để lách 3 làn ăn Xu, Vũ khí & né cột!",
-                            Bullet2Title = "2. NÚT PHANH DRIFT (GÓC DƯỚI TRÁI)",
-                            Bullet2Body  = "Ấn giữ nút PHANH DRIFT để văng đuôi xe tóe lửa ôm cua gắt, sạc đầy bình Nitro cực nhanh & bứt tốc khi nhả phanh!",
+                            HeaderTitle = "1/4 • TỰ LÁI THÔNG MINH, DRIFT, ATK & NITRO",
+                            SubHeader   = "Mặc định xe TỰ ĐỘNG LÁI & NÉ VẬT CẢN (có thể đổi Lái Thủ Công trong Cài Đặt):",
+                            Bullet1Title = "1. TỰ ĐỘNG ÔM CUA, NÉ CỘT & ĂN ITEM",
+                            Bullet1Body  = "Không cần nút rẽ! Xe tự ga, tự bám cua, tự lách cột & đón vật phẩm (bạn vẫn có thể trượt nhẹ màn hình khi muốn ép hướng).",
+                            Bullet2Title = "2. NÚT DRIFT (GÓC DƯỚI TRÁI)",
+                            Bullet2Body  = "Ấn giữ nút DRIFT để văng đuôi xe tóe lửa ôm cua gắt, sạc đầy bình Nitro cực nhanh & bứt tốc khi nhả!",
                             Bullet3Title = "3. NÚT TẤN CÔNG ATK & VŨ KHÍ (BÊN PHẢI)",
                             Bullet3Body  = "Khi áp sát địch, nút ATK sáng đỏ [ĐẠP HẠ!] để đạp văng đối thủ hoặc gạt đòn ném; khi nhặt Vũ khí sẽ ném Búa / Bom Băng / EMP!",
                             Bullet4Title = "4. NITRO 2 TẦNG & SHOCKWAVE XUNG KÍCH TÍM",
@@ -482,12 +482,12 @@ namespace BikeRun
                         }
                         : new HandbookSlideData
                         {
-                            HeaderTitle = "1/4 • ASPHALT TOUCHDRIVE, DRIFT, ATK & NITRO",
-                            SubHeader   = "Effortless Asphalt TouchDrive controls by default (Manual 1-Thumb toggle available in Settings):",
-                            Bullet1Title = "1. AUTO-CRUISE & 3-LANE SWITCHING (SWIPE OR < >)",
-                            Bullet1Body  = "Your bike auto-accelerates and carves turns. Swipe left/right or tap < / > to switch lanes for loot & dodges!",
-                            Bullet2Title = "2. HOLD BRAKE / DRIFT PEDAL (BOTTOM LEFT)",
-                            Bullet2Body  = "Hold BRAKE DRIFT to kick the tail out with sparks, rapidly charge Nitro, and pop a drift-exit speed surge!",
+                            HeaderTitle = "1/4 • SMART AUTO-DRIVE, DRIFT, ATK & NITRO",
+                            SubHeader   = "True hands-free Auto-Pilot by default (Manual 1-Thumb toggle available in Settings):",
+                            Bullet1Title = "1. AUTO-CRUISE, CORNERING & OBSTACLE DODGE",
+                            Bullet1Body  = "No turn buttons needed! Your bike auto-accelerates, carves curves, dodges barriers & grabs pickups (slide screen anytime to nudge).",
+                            Bullet2Title = "2. HOLD DRIFT PEDAL (BOTTOM LEFT)",
+                            Bullet2Body  = "Hold DRIFT to kick the tail out with sparks, rapidly charge Nitro, and pop a drift-exit speed surge!",
                             Bullet3Title = "3. DUAL ATK SLAM & WEAPON TRIGGER (RIGHT)",
                             Bullet3Body  = "Tap ATK next to a rival when it glows red [SLAM!] for a melee takedown or projectile parry, or fire held Tactical Weapons!",
                             Bullet4Title = "4. 2-STAGE NITRO & VIOLET SHOCKWAVE",
