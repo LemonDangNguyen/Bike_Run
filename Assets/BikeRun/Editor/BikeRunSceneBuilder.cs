@@ -25,7 +25,7 @@ namespace BikeRun.EditorTools
         private const string CatalogAssetPath = "Assets/BikeRun/Resources/GameData/BikeRunGameCatalog.asset";
         private const string RiderGearFolder = "Assets/BikeRun/Models/RiderGear";
         private const string RiderGearMatFolder = "Assets/BikeRun/Settings/RiderGearMaterials";
-        private const string SessionKey = "BikeRun_GameScene_A9AtkAndHeroStars_v41";
+        private const string SessionKey = "BikeRun_GameScene_FirstTimeTutorialV3_v42";
 
         static BikeRunSceneBuilder()
         {

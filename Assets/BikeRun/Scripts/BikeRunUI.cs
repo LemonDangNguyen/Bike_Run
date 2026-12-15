@@ -183,6 +183,10 @@ namespace BikeRun
         private GameObject _tutorialPulseRingGo;
         private Image _tutorialPulseRingImg;
         private RectTransform _tutorialPulseRingRect;
+        private GameObject _tutorialHalfZoneSpotlightGo;
+        private Image _tutorialHalfZoneSpotlightImg;
+        private Image _tutorialHalfZoneBorderImg;
+        private RectTransform _tutorialHalfZoneSpotlightRect;
 
         // Animated Pointing-Hand Tutorial Rig (Tap / Hold / Slide / Flick + Touch Ripple + Floating Action Tag!)
         private GameObject _tutorialGestureRootGo;
@@ -1919,6 +1923,22 @@ namespace BikeRun
             _tutorialPulseRingRect = ringImg.rectTransform;
             _tutorialPulseRingGo.SetActive(false);
 
+            // A1b. Split-Screen Half-Zone Neon Spotlight (Visually teaches Left-Half Drift & Right-Half Nitro!)
+            var halfSpotImg = CreateSlicedFrame("TutorialHalfZoneSpotlight", canvasTransform, _a9FlatGlassSprite != null ? _a9FlatGlassSprite : _fallbackSprite,
+                new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(-24f, 640f));
+            halfSpotImg.color = new Color(1f, 0.52f, 0.14f, 0.18f);
+            halfSpotImg.raycastTarget = false;
+            _tutorialHalfZoneSpotlightGo = halfSpotImg.gameObject;
+            _tutorialHalfZoneSpotlightImg = halfSpotImg;
+            _tutorialHalfZoneSpotlightRect = halfSpotImg.rectTransform;
+
+            _tutorialHalfZoneBorderImg = CreateSlicedFrame("HalfZoneFocusBorder", halfSpotImg.transform,
+                _spTutorialFocusFrame != null ? _spTutorialFocusFrame : _panelCarbonGold,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            _tutorialHalfZoneBorderImg.color = new Color(1f, 0.78f, 0.25f, 0.85f);
+            _tutorialHalfZoneBorderImg.raycastTarget = false;
+            _tutorialHalfZoneSpotlightGo.SetActive(false);
+
             // A2. Realistic 3D Pointing-Hand Rig (Swipe Track + Subtle Glass Contact Wave + Realistic 3D Hand + Action Pill!)
             _tutorialGestureRootGo = CreateRect("TutorialFingerRig", canvasTransform,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0, 420), new Vector2(40, 40));
@@ -2496,6 +2516,8 @@ namespace BikeRun
             {
                 if (_tutorialPulseRingGo.activeSelf) _tutorialPulseRingGo.SetActive(false);
                 if (_tutorialGestureRootGo.activeSelf) _tutorialGestureRootGo.SetActive(false);
+                if (_tutorialHalfZoneSpotlightGo != null && _tutorialHalfZoneSpotlightGo.activeSelf)
+                    _tutorialHalfZoneSpotlightGo.SetActive(false);
                 return;
             }
 
@@ -2510,8 +2532,31 @@ namespace BikeRun
             if (_tutorialCoachGroup != null)
                 _tutorialCoachGroup.blocksRaycasts = showSkip;
 
-            float targetY = isHome ? (_activeTab == HomeHubTab.Garage ? -214f : -358f) : -450f;
+            float targetY = isHome ? (_activeTab == HomeHubTab.Garage ? -214f : -358f) : -208f;
             _tutorialCoachRect.anchoredPosition = new Vector2(0f, targetY);
+
+            // Split-Screen Left-Half / Right-Half Visual Zone Spotlight during First-Time Asphalt-9 Lessons!
+            bool showLeftHalfSpot  = !isHome && activeTarget == TutorialHighlightTarget.SplitScreenLeftHalf;
+            bool showRightHalfSpot = !isHome && activeTarget == TutorialHighlightTarget.SplitScreenRightHalf;
+            bool showAnyHalfSpot = showLeftHalfSpot || showRightHalfSpot;
+            if (_tutorialHalfZoneSpotlightGo != null)
+            {
+                if (_tutorialHalfZoneSpotlightGo.activeSelf != showAnyHalfSpot)
+                    _tutorialHalfZoneSpotlightGo.SetActive(showAnyHalfSpot);
+                if (showAnyHalfSpot)
+                {
+                    _tutorialHalfZoneSpotlightRect.anchorMin = new Vector2(showLeftHalfSpot ? 0f : 0.5f, 0f);
+                    _tutorialHalfZoneSpotlightRect.anchorMax = new Vector2(showLeftHalfSpot ? 0.5f : 1f, 0f);
+                    _tutorialHalfZoneSpotlightRect.pivot = new Vector2(0.5f, 0f);
+                    _tutorialHalfZoneSpotlightRect.anchoredPosition = new Vector2(0f, 18f);
+                    _tutorialHalfZoneSpotlightRect.sizeDelta = new Vector2(-28f, 640f);
+                    float zp = 0.55f + Mathf.Sin(Time.unscaledTime * 6.2f) * 0.30f;
+                    Color zCol = showLeftHalfSpot ? new Color(1.0f, 0.52f, 0.14f, 1f) : new Color(0.14f, 0.90f, 1.0f, 1f);
+                    _tutorialHalfZoneSpotlightImg.color = new Color(zCol.r, zCol.g, zCol.b, 0.14f * zp);
+                    if (_tutorialHalfZoneBorderImg != null)
+                        _tutorialHalfZoneBorderImg.color = new Color(zCol.r, zCol.g, zCol.b, 0.88f * zp);
+                }
+            }
 
             // Resolve Target RectTransform for Button-Pointing steps vs Free Thumb-Zone Gesture steps
             RectTransform targetRect = null;
@@ -2561,8 +2606,8 @@ namespace BikeRun
                     if (_gm != null && _gm.State == BikeRunState.Racing && _tacticalWeaponGo != null && _tacticalWeaponGo.activeSelf)
                     {
                         targetRect = _tacticalWeaponGo.GetComponent<RectTransform>();
-                        isRoundTarget = true;
-                        baseHandAngle = 22f;
+                        isRoundTarget = false;
+                        baseHandAngle = 16f;
                     }
                     break;
             }
@@ -2664,6 +2709,46 @@ namespace BikeRun
                 _tutorialTouchRippleRect.anchoredPosition = Vector2.zero;
                 _tutorialTouchRippleRect.localScale = Vector3.one * Mathf.Lerp(0.55f, 1.35f, wave);
                 _tutorialTouchRippleImg.color = new Color(0.85f, 1f, 0.92f, (1f - wave) * 0.52f);
+            }
+            else if (gesture == TutorialFingerGesture.HoldLeftHalfZone)
+            {
+                // Pointing hand presses & holds clearly inside the illuminated LEFT HALF of the screen!
+                _tutorialGestureRootRect.anchoredPosition = new Vector2(-258f, 340f);
+                _tutorialFingerTagRect.anchoredPosition = new Vector2(20f, 88f);
+                _tutorialFingerTagRect.sizeDelta = new Vector2(330f, 54f);
+
+                float press = 0.85f + Mathf.Sin(ut * 7f) * 0.04f;
+                _tutorialHandRect.anchoredPosition = new Vector2(Mathf.Sin(ut * 16f) * 1.5f, 0f);
+                _tutorialHandRect.localScale = Vector3.one * press;
+                _tutorialHandRect.localRotation = Quaternion.Euler(0f, 0f, -10f);
+                _tutorialHandImg.color = Color.white;
+
+                float wave = (ut * 1.9f) % 1.0f;
+                _tutorialTouchRippleRect.anchoredPosition = Vector2.zero;
+                _tutorialTouchRippleRect.localScale = Vector3.one * Mathf.Lerp(0.55f, 1.45f, wave);
+                _tutorialTouchRippleImg.color = new Color(1.0f, 0.65f, 0.20f, (1f - wave) * 0.68f);
+            }
+            else if (gesture == TutorialFingerGesture.TapRightHalfZone)
+            {
+                // Pointing hand taps/double-taps clearly inside the illuminated RIGHT HALF of the screen!
+                _tutorialGestureRootRect.anchoredPosition = new Vector2(258f, 340f);
+                _tutorialFingerTagRect.anchoredPosition = new Vector2(-20f, 88f);
+                _tutorialFingerTagRect.sizeDelta = new Vector2(330f, 54f);
+
+                float cyc = (ut * 1.75f) % 1.0f;
+                float poke = cyc < 0.45f ? Mathf.Sin((cyc / 0.45f) * Mathf.PI) : 0f;
+                _tutorialHandRect.anchoredPosition = Vector2.Lerp(new Vector2(14f, -18f), Vector2.zero, poke);
+                _tutorialHandRect.localScale = Vector3.one * Mathf.Lerp(1.02f, 0.88f, poke);
+                _tutorialHandRect.localRotation = Quaternion.Euler(0f, 0f, 14f + poke * 6f);
+                _tutorialHandImg.color = Color.white;
+
+                float ripT = Mathf.Clamp01((cyc - 0.14f) / 0.56f);
+                bool ripVis = cyc >= 0.14f && cyc <= 0.72f;
+                _tutorialTouchRippleRect.anchoredPosition = Vector2.zero;
+                _tutorialTouchRippleRect.localScale = Vector3.one * Mathf.Lerp(0.45f, 1.38f, ripT);
+                _tutorialTouchRippleImg.color = ripVis
+                    ? new Color(0.20f, 0.94f, 1.0f, Mathf.Sin(ripT * Mathf.PI) * 0.68f)
+                    : new Color(1f, 1f, 1f, 0f);
             }
             else if (gesture == TutorialFingerGesture.HoldAndSlideSteer)
             {

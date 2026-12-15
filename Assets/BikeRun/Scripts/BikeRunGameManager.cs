@@ -1576,11 +1576,11 @@ namespace BikeRun
             {
                 _hitStopTimer -= Time.unscaledDeltaTime;
                 if (_hitStopTimer <= 0f)
-                    Time.timeScale = BikeRunTutorialDirector.IsTutorialSlowMoActive ? 0.46f : 1f;
+                    Time.timeScale = BikeRunTutorialDirector.IsTutorialSlowMoActive ? 0.25f : 1f;
             }
             else if (State == BikeRunState.Racing)
             {
-                float targetScale = BikeRunTutorialDirector.IsTutorialSlowMoActive ? 0.46f : 1f;
+                float targetScale = BikeRunTutorialDirector.IsTutorialSlowMoActive ? 0.25f : 1f;
                 if (Mathf.Abs(Time.timeScale - targetScale) > 0.01f)
                     Time.timeScale = targetScale;
             }
