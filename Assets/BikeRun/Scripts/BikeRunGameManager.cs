@@ -657,6 +657,112 @@ namespace BikeRun
             }
         }
 
+        public void TriggerAsphalt360Knockdown(float spinDir)
+        {
+            if (State != BikeRunState.Racing || _playerBike == null || _playerBike.IsWipeoutCrashed)
+                return;
+
+            _playerBike.NotifyHudActionTapped();
+            if (_audio != null) _audio.PlayWhoosh(1.32f);
+            if (BikeRunVfxManager.Instance != null)
+                BikeRunVfxManager.Instance.SpawnNitroSonicBoom(_playerBike.transform.position + Vector3.up * 0.45f, _playerBike.BikeFlatForward, new Color(1.00f, 0.56f, 0.14f));
+
+            // 1. If holding a Tactical Weapon (Hammer / Cryo / EMP / 24K), unleash it automatically during the 360 Spin!
+            if (_playerBike.HasHeldTacticalItem)
+                TryFireHeldTacticalItem();
+
+            // 2. Deflect/vaporize any nearby incoming hostile throws!
+            int parried = 0;
+            for (int pi = BikeRunCombatProjectile.ActiveProjectiles.Count - 1; pi >= 0; pi--)
+            {
+                var proj = BikeRunCombatProjectile.ActiveProjectiles[pi];
+                if (proj != null && !proj.fromPlayer && (proj.transform.position - _playerBike.transform.position).sqrMagnitude <= 42f)
+                {
+                    Destroy(proj.gameObject);
+                    parried++;
+                }
+            }
+            if (parried > 0)
+                _playerBike.AddNitro(25f);
+
+            // 3. Asphalt 9 360° Spin Knockdown: wreck ALL rivals within spin radius!
+            float pDist = _playerBike.DistanceAlongTrack;
+            float pLat = _playerBike.LateralOffset;
+            int bossBrkLv = BikeRunProgression.GetActiveModLevel(TacticalModType.BossBreaker);
+            int bossArmorDmg = bossBrkLv >= 3 ? 2 : 1;
+            float midas = BikeRunProgression.GetMidasCoinMultiplier();
+
+            int wreckedCount = 0;
+            string lastVictim = "";
+            for (int i = 0; i < _rivals.Count; i++)
+            {
+                var r = _rivals[i];
+                if (r == null || r.IsEliminated || r.IsKnockedOut) continue;
+                float dLong = r.DistanceAlongTrack - pDist;
+                float dLat = Mathf.Abs(r.LateralOffset - pLat);
+                if (dLong >= -4.0f && dLong <= 7.6f && dLat <= 5.2f)
+                {
+                    float pushSign = (r.LateralOffset >= pLat) ? 1f : -1f;
+                    bool wrecked = r.ApplyTakedown(pushSign, bossArmorDmg);
+                    if (BikeRunVfxManager.Instance != null)
+                        BikeRunVfxManager.Instance.SpawnSmashOrTakedownExplosion(r.transform.position + Vector3.up * 0.6f, new Color(1.00f, 0.44f, 0.14f));
+
+                    if (wrecked)
+                    {
+                        wreckedCount++;
+                        lastVictim = r.rivalName;
+                        if (r.isWantedNemesis && !r.nemesisBountyClaimed)
+                        {
+                            r.nemesisBountyClaimed = true;
+                            _racePickedCoins += Mathf.RoundToInt((45 + CurrentLevelData.ChapterNumber * 10) * midas);
+                            bool isReplayStage = BikeRunProgression.GetStageStars(CurrentLevelData.LevelNumber) > 0;
+                            if (!isReplayStage || UnityEngine.Random.value < 0.35f)
+                                _racePickedBlueprints += 1;
+                            BikeRunScenarioDirector.GrudgeRivalName = "";
+                            CheckBountyProgress(BountyContractKind.HuntWantedNemesis);
+                        }
+                    }
+                    else
+                    {
+                        _playerBike.AddNitro(16f);
+                        if (ui != null)
+                            ui.ShowCallout(BikeRunLocalization.IsVietnamese
+                                ? $"XOAY 360° PHÁ GIÁP TRÙM ({r.BossHp}/{r.BossMaxHp})!"
+                                : $"360° BOSS HIT ({r.BossHp}/{r.BossMaxHp})!", new Color(1.00f, 0.62f, 0.18f));
+                    }
+                }
+            }
+
+            if (wreckedCount > 0)
+            {
+                int loot = Mathf.RoundToInt(wreckedCount * (20 + CurrentLevelData.ChapterNumber * 2) * midas);
+                _racePickedCoins += loot;
+                _playerBike.AddNitro(28f * wreckedCount);
+                for (int k = 0; k < wreckedCount; k++)
+                    _playerBike.NotifyTakedown();
+                CheckBountyProgress(BountyContractKind.TakedownRivals, wreckedCount);
+                if (_audio != null) _audio.PlayTakedown();
+                if (bikeCamera != null) bikeCamera.AddShake(0.32f, 0.28f);
+                TriggerHitStop(0.06f);
+
+                if (ui != null)
+                {
+                    string msg = wreckedCount == 1
+                        ? (BikeRunLocalization.IsVietnamese ? $"XOAY 360° HẠ {lastVictim}! +{loot} XU!" : $"360° KNOCKDOWN {lastVictim}! +{loot}!")
+                        : (BikeRunLocalization.IsVietnamese ? $"XOAY 360° HẠ {wreckedCount} ĐỐI THỦ! +{loot} XU!" : $"360° MULTI-WRECK x{wreckedCount}! +{loot}!");
+                    ui.ShowCallout(msg, new Color(1.00f, 0.52f, 0.14f));
+                }
+            }
+            else if (parried > 0 && ui != null)
+            {
+                ui.ShowCallout(BikeRunLocalization.Tr("XOAY 360° GẠT ĐẠN ĐỊCH! +25% NITRO!", "360° PARRIED ENEMY THROW! +25% NITRO!"), new Color(0.20f, 0.96f, 1.00f));
+            }
+            else if (bikeCamera != null)
+            {
+                bikeCamera.AddShake(0.10f, 0.12f);
+            }
+        }
+
         public bool HasMeleeTargetInRange(out BikeRunRivalAI nearestRival)
         {
             nearestRival = null;

@@ -25,7 +25,7 @@
   - `Turbo Blitz` (Đua tính giờ xuyên Cổng Turbo & Vòng Bay cộng giây)
   - `Boss Duel` (Đấu Trùm cuối chương có 3 Giáp HP, rải Mìn điện & ném vũ khí)
 - **Cơ Chế Lái `Asphalt TouchDrive Remix` (Mặc Định) + Tùy Chọn `Lái Thủ Công` & Vật Lý Ragdoll:**
-  - **Tự Lái Thông Minh (`TouchDrive`, mặc định BẬT):** Không có nút rẽ rườm rà — xe tự động ga, tự bám cua, tự lách né cột/đạn ném và đón vật phẩm (vẫn hỗ trợ trượt nhẹ màn hình khi muốn ép hướng); góc trái chỉ có 1 cụm **`DRIFT`** đồng bộ đối xứng với cụm **`NITRO` + `ATK`** góc phải, giải phóng 100% tầm nhìn giữa đường đua.
+  - **Chuẩn `Asphalt 9 TouchDrive` (Mặc định BẬT — Chỉ bấm Trái & Phải):** Xe tự động ga, tự bám cua, tự lách né cột/đạn ném và đón vật phẩm; **chạm giữ Nửa Màn Trái = Phanh / Drift** (**nhấp đúp Trái = Xoay 360° Spin Knockdown** húc văng đối thủ & khai hỏa Vũ khí), **chạm Nửa Màn Phải = Nitro** (**nhấp đúp Phải / đầy bình = Shockwave Tím**). Giao diện HUD đua phẳng, kính mờ tối giản chuẩn *Asphalt 9* (thanh Nitro ngang ở đỉnh + số `KM/H` không khung, bỏ sạch các nút tròn to che màn hình).
   - **Chế độ Lái Thủ Công (bật/tắt trong `Cài Đặt`):** Chạm giữ màn hình để ga (thả tay xe tự phanh dừng hẳn `< 0.85s`) và trượt ngang để tự bẻ lái.
   - **Vật lý ngã xe văng người (`TriggerCrashEjection`):** Khi đâm rào chắn, cột trụ hoặc trúng Búa chiến/Mìn (mà không có Khiên/Nitro), xe đổ rạp `76°` trượt ma sát trên mặt đường, còn nhân vật bị hất bay qua ghi-đông, lộn nhào ragdoll đập nảy trên mặt nhựa đường rồi mới leo lại lên xe (áp dụng cho cả Người chơi lẫn 7 AI Rivals).
 - **Chiến Đấu Vũ Khí 3D 2 Chiều & Hào Quang HDR Bloom:**

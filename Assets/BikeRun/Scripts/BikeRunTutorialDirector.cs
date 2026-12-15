@@ -348,11 +348,11 @@ namespace BikeRun
                     {
                         TriggerFingerTutorial(
                             KeyOneThumbSteer,
-                            "TỰ ĐỘNG LÁI • PHỐI HỢP DRIFT, ATK & NITRO!",
-                            "AUTO-PILOT • MASTER DRIFT, ATK & NITRO!",
-                            "Xe TỰ ĐỘNG GA, ÔM CUA & NÉ CỘT! Giữ [DRIFT] góc trái để văng đuôi sạc Nitro • Bấm [ATK] & [NITRO] bên phải (trượt nhẹ màn hình nếu muốn chọn hướng)!",
-                            "Bike AUTO-DRIVES, CARVES & DODGES! Hold [DRIFT] on the left to charge Nitro • Tap [ATK] & [NITRO] on the right (slide screen anytime to nudge line)!",
-                            "GIỮ DRIFT & BẤM NITRO!", "DRIFT, ATK & NITRO!",
+                            "TOUCHDRIVE CHUẨN ASPHALT 9: TRÁI & PHẢI!",
+                            "ASPHALT 9 TOUCHDRIVE: LEFT & RIGHT!",
+                            "Xe TỰ ĐỘNG ÔM CUA & NÉ CỘT! Chạm giữ NỬA MÀN TRÁI = Phanh Drift (Nhấp đúp Trái = XOAY 360° húc địch) • Chạm NỬA MÀN PHẢI = Nitro / Shockwave!",
+                            "Bike AUTO-STEERS & DODGES! Hold LEFT HALF = Drift (Double-Tap Left = 360° SPIN Knockdown) • Tap RIGHT HALF = Nitro / Shockwave!",
+                            "TRÁI: DRIFT/360° • PHẢI: NITRO!", "LEFT: DRIFT/360° • RIGHT: NITRO!",
                             TutorialHighlightTarget.HudNitroButton,
                             TutorialFingerGesture.TapButton,
                             6.0f);
@@ -469,29 +469,29 @@ namespace BikeRun
                     return vi
                         ? new HandbookSlideData
                         {
-                            HeaderTitle = "1/4 • TỰ LÁI THÔNG MINH, DRIFT, ATK & NITRO",
-                            SubHeader   = "Mặc định xe TỰ ĐỘNG LÁI & NÉ VẬT CẢN (có thể đổi Lái Thủ Công trong Cài Đặt):",
-                            Bullet1Title = "1. TỰ ĐỘNG ÔM CUA, NÉ CỘT & ĂN ITEM",
-                            Bullet1Body  = "Không cần nút rẽ! Xe tự ga, tự bám cua, tự lách cột & đón vật phẩm (bạn vẫn có thể trượt nhẹ màn hình khi muốn ép hướng).",
-                            Bullet2Title = "2. NÚT DRIFT (GÓC DƯỚI TRÁI)",
-                            Bullet2Body  = "Ấn giữ nút DRIFT để văng đuôi xe tóe lửa ôm cua gắt, sạc đầy bình Nitro cực nhanh & bứt tốc khi nhả!",
-                            Bullet3Title = "3. NÚT TẤN CÔNG ATK & VŨ KHÍ (BÊN PHẢI)",
-                            Bullet3Body  = "Khi áp sát địch, nút ATK sáng đỏ [ĐẠP HẠ!] để đạp văng đối thủ hoặc gạt đòn ném; khi nhặt Vũ khí sẽ ném Búa / Bom Băng / EMP!",
-                            Bullet4Title = "4. NITRO 2 TẦNG & SHOCKWAVE XUNG KÍCH TÍM",
-                            Bullet4Body  = "Bấm 1 lần để đốt Nitro xanh; sạc đầy 95%+ hoặc NHẤP ĐÚP 2 LẦN để nổ SHOCKWAVE TÍM bật Khiên & hất văng địch xung quanh!"
+                            HeaderTitle = "1/4 • ASPHALT 9 TOUCHDRIVE (CHỈ BẤM TRÁI & PHẢI)",
+                            SubHeader   = "Mặc định chế độ TOUCHDRIVE A9 tối giản 2 ngón cái (có thể đổi Lái Thủ Công trong Cài Đặt):",
+                            Bullet1Title = "1. XE TỰ ĐỘNG GA, ÔM CUA & NÉ VẬT CẢN",
+                            Bullet1Body  = "Xe tự bám cua mượt mà, tự lách cột/đạn ném & đón Item (vẫn có thể vuốt ngang nếu muốn chủ động ép hướng).",
+                            Bullet2Title = "2. NỬA MÀN TRÁI: GIỮ PHANH DRIFT & NGẮT NITRO",
+                            Bullet2Body  = "Chạm giữ bất kỳ đâu bên NỬA TRÁI để văng đuôi Drift sạc đầy bình Nitro (chạm nhẹ Trái giúp ngắt & giữ lại Nitro dư!).",
+                            Bullet3Title = "3. NHẤP ĐÚP NỬA TRÁI (2X): XOAY 360° HÚC ĐỊCH!",
+                            Bullet3Body  = "Nhấp đúp nhanh bên TRÁI để xoay xe 360° húc văng mọi đối thủ xung quanh, gạt đòn ném địch & khai hỏa Vũ khí đang giữ!",
+                            Bullet4Title = "4. NỬA MÀN PHẢI: NITRO & NHẤP ĐÚP SHOCKWAVE TÍM",
+                            Bullet4Body  = "Chạm NỬA PHẢI để đốt Nitro; sạc đầy vạch hoặc NHẤP ĐÚP PHẢI (2X) để nổ SHOCKWAVE TÍM bật Khiên & tốc độ cực đại!"
                         }
                         : new HandbookSlideData
                         {
-                            HeaderTitle = "1/4 • SMART AUTO-DRIVE, DRIFT, ATK & NITRO",
-                            SubHeader   = "True hands-free Auto-Pilot by default (Manual 1-Thumb toggle available in Settings):",
+                            HeaderTitle = "1/4 • ASPHALT 9 TOUCHDRIVE (LEFT & RIGHT ONLY)",
+                            SubHeader   = "Effortless 2-thumb Asphalt 9 TouchDrive by default (Manual 1-Thumb toggle available in Settings):",
                             Bullet1Title = "1. AUTO-CRUISE, CORNERING & OBSTACLE DODGE",
-                            Bullet1Body  = "No turn buttons needed! Your bike auto-accelerates, carves curves, dodges barriers & grabs pickups (slide screen anytime to nudge).",
-                            Bullet2Title = "2. HOLD DRIFT PEDAL (BOTTOM LEFT)",
-                            Bullet2Body  = "Hold DRIFT to kick the tail out with sparks, rapidly charge Nitro, and pop a drift-exit speed surge!",
-                            Bullet3Title = "3. DUAL ATK SLAM & WEAPON TRIGGER (RIGHT)",
-                            Bullet3Body  = "Tap ATK next to a rival when it glows red [SLAM!] for a melee takedown or projectile parry, or fire held Tactical Weapons!",
-                            Bullet4Title = "4. 2-STAGE NITRO & VIOLET SHOCKWAVE",
-                            Bullet4Body  = "Single-tap for Cyan Nitro; fill to 95%+ or DOUBLE-TAP Nitro to unleash VIOLET SHOCKWAVE with shield & knockback!"
+                            Bullet1Body  = "Your bike auto-accelerates, carves curves, dodges barriers & grabs pickups (swipe sideways anytime to nudge line).",
+                            Bullet2Title = "2. LEFT HALF OF SCREEN: HOLD DRIFT & NITRO CUT",
+                            Bullet2Body  = "Hold anywhere on the LEFT HALF to drift with sparks & rapidly charge Nitro (a quick Left tap cancels & saves unused Nitro!).",
+                            Bullet3Title = "3. DOUBLE-TAP LEFT (2X): 360° SPIN KNOCKDOWN!",
+                            Bullet3Body  = "Double-tap the LEFT HALF to execute a 360° Spin that wrecks nearby rivals, parries throws & fires held weapons!",
+                            Bullet4Title = "4. RIGHT HALF OF SCREEN: NITRO & 2X SHOCKWAVE",
+                            Bullet4Body  = "Tap the RIGHT HALF for Nitro; fill the top bar or DOUBLE-TAP RIGHT (2X) to unleash VIOLET SHOCKWAVE with shield!"
                         };
                 case 1:
                     return vi
