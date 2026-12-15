@@ -474,7 +474,7 @@ namespace BikeRun
 
         public bool TryTriggerAsphalt360Spin()
         {
-            if (!controlsEnabled || IsWipeoutCrashed || _spin360Timer > 0.1f)
+            if (!controlsEnabled || IsWipeoutCrashed || _spin360Timer > 0.1f || _meleeAttackCooldown > 0.02f)
                 return false;
 
             _spin360Duration = 0.48f;
@@ -1040,7 +1040,6 @@ namespace BikeRun
             if (BikeRunSettings.AutoDriveEnabled)
             {
                 float halfW = Screen.width * 0.5f;
-                float topHeaderGuardY = Screen.height * 0.89f; // Leave top-right Pause button untouched
                 float swipeNudgePx = Mathf.Max(68f, Screen.width * 0.095f);
 
                 bool leftHeld = false;
@@ -1057,8 +1056,8 @@ namespace BikeRun
                         if (!t.press.isPressed) continue;
                         int tid = t.touchId.ReadValue();
                         Vector2 pos = t.position.ReadValue();
-                        // Ignore top-right Pause button area or open modal buttons
-                        if (pos.y > topHeaderGuardY && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(tid))
+                        // Ignore taps on active HUD buttons ([ATK], Pause, or open modals) so tapping [ATK] never triggers Nitro!
+                        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(tid))
                             continue;
 
                         seenIds.Add(tid);
@@ -1119,9 +1118,9 @@ namespace BikeRun
                 {
                     bool mousePressed = tdMouse.leftButton.isPressed;
                     Vector2 pos = tdMouse.position.ReadValue();
-                    bool overTopUi = pos.y > topHeaderGuardY && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                    bool overUiBtn = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-                    if (mousePressed && !overTopUi)
+                    if (mousePressed && !overUiBtn)
                     {
                         bool justDown = !_prevMouseLeftDown;
                         if (pos.x < halfW)

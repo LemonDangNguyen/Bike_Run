@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &171428481
+--- !u!1 &531399788
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,126 +127,256 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 171428484}
-  - component: {fileID: 171428482}
-  - component: {fileID: 171428483}
+  - component: {fileID: 531399793}
+  - component: {fileID: 531399792}
+  - component: {fileID: 531399791}
+  - component: {fileID: 531399790}
+  - component: {fileID: 531399789}
   m_Layer: 0
-  m_Name: Directional Light
-  m_TagString: Untagged
+  m_Name: Main Camera
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &171428482
-Light:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 171428481}
-  m_Enabled: 1
-  serializedVersion: 13
-  m_Type: 1
-  m_Color: {r: 1, g: 0.97, b: 0.91, a: 1}
-  m_Intensity: 1.88
-  m_Range: 10
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
-  m_CookieSize2D: {x: 0.5, y: 0.5}
-  m_Shadows:
-    m_Type: 2
-    m_Resolution: -1
-    m_CustomResolution: -1
-    m_Strength: 0.76
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.2
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 6570
-  m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ForceVisible: 0
-  m_ShapeRadius: 0.025
-  m_ShadowAngle: 0
-  m_LightUnit: 1
-  m_LuxAtDistance: 1
-  m_EnableSpotReflector: 1
---- !u!114 &171428483
+--- !u!114 &531399789
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 171428481}
+  m_GameObject: {fileID: 531399788}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Script: {fileID: 11500000, guid: c8e6ecad721c0624da1b0c8d01c906b3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
-  m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
-  m_CustomShadowLayers: 0
-  m_LightCookieSize: {x: 1, y: 1}
-  m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 0
-  m_RenderingLayersMask:
-    serializedVersion: 0
+  m_EditorClassIdentifier: Assembly-CSharp::BikeRun.BikeRunCamera
+  targetBike: {fileID: 0}
+  mode: 0
+  baseChaseOffset: {x: 0, y: 3.85, z: -8}
+  jumpChaseOffset: {x: 0, y: 4.35, z: -9.2}
+  normalFov: 60
+  boostFov: 71
+--- !u!114 &531399790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531399788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
     m_Bits: 1
-  m_ShadowRenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_Version: 4
-  m_LightLayerMask: 1
-  m_ShadowLayerMask: 1
-  m_RenderingLayers: 1
-  m_ShadowRenderingLayers: 1
---- !u!4 &171428484
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 1
+  m_Antialiasing: 2
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
+--- !u!81 &531399791
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531399788}
+  m_Enabled: 1
+--- !u!20 &531399792
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531399788}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.25
+  far clip plane: 450
+  field of view: 58
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &531399793
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 171428481}
+  m_GameObject: {fileID: 531399788}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.37365806, y: -0.26912957, z: 0.11423872, w: 0.88028324}
+  m_LocalRotation: {x: -0.048079003, y: 0.92163014, z: -0.12123491, w: -0.3654975}
+  m_LocalPosition: {x: 3.2, y: 2.2, z: 3.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &722573974
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 722573976}
+  - component: {fileID: 722573975}
+  m_Layer: 0
+  m_Name: BikeRun_GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &722573975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 722573974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c58cd95e113c4b1489b2bafd9bc8e72b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BikeRun.BikeRunGameManager
+  bicyclePrefab: {fileID: 185195118082433056, guid: ea714c75776e0674880298b9e1c70fe8, type: 3}
+  riderPrefabs:
+  - {fileID: 8771091787928289351, guid: 99a6ee51ef4c61a41b138ce22c898ca3, type: 3}
+  - {fileID: 8771091787928289351, guid: 54b419da9a294cb45bb9be8239609a76, type: 3}
+  trackGenerator: {fileID: 1727583322}
+  bikeCamera: {fileID: 531399789}
+  mainSunLight: {fileID: 2140225155}
+  modernSkyMaterial: {fileID: 2100000, guid: ed09c10bbd58bfa469323d933170b51c, type: 2}
+  hdriSkySunnyBlue: {fileID: 2100000, guid: 09ba558973a93a54c9dd6921dcf52800, type: 2}
+  hdriSkyGoldenSunset: {fileID: 2100000, guid: 5ddec1f26af18da48b0e27914990b909, type: 2}
+  hdriSkyClearCrisp: {fileID: 2100000, guid: 50496b0990285924482690f511379b6a, type: 2}
+  hdriCubeSunnyBlue: {fileID: 8900000, guid: db69e6742250aca478b01c0e719644d9, type: 3}
+  hdriCubeGoldenSunset: {fileID: 8900000, guid: 4572c57aa2eac474e91c742af3f293a8, type: 3}
+  hdriCubeClearCrisp: {fileID: 8900000, guid: 9ec0a971d3328f84795843be32a257d5, type: 3}
+  prefabMotorcycleShell: {fileID: -3362251837780820082, guid: 36f26a4918b893f409bd3f9d3048387a, type: 3}
+  prefabCyberSpeederShell: {fileID: -6424396306896411242, guid: a8c7ebffda102f741ba8033fe5a8b88a, type: 3}
+  ui: {fileID: 0}
+  riderHelmetPrefabs:
+  - {fileID: 919132149155446097, guid: 7a3196a1ec643ec4eb8859f62abf837c, type: 3}
+  - {fileID: 919132149155446097, guid: f70a73dc566e8ae4682dcac3373c77ac, type: 3}
+  - {fileID: 919132149155446097, guid: e722a74586cabb24aa09499061011d49, type: 3}
+  - {fileID: 919132149155446097, guid: c8fd478392a67f240988324902f7cc9b, type: 3}
+  riderHelmetMaterials:
+  - {fileID: 2100000, guid: 2a525a0e02a552342abab238706c930c, type: 2}
+  - {fileID: 2100000, guid: bb14572de36e3a44fb92820f92a58541, type: 2}
+  - {fileID: 2100000, guid: 0da1993ff6eb56d44be2e464ec5b674c, type: 2}
+  - {fileID: 2100000, guid: 33dd00b9fb8fb234cab887ca79a1a9ca, type: 2}
+  riderVisorPrefabs:
+  - {fileID: 919132149155446097, guid: 26a6688cb86817441a8adbd86d3315c5, type: 3}
+  - {fileID: 919132149155446097, guid: 8a8f69f795b334846b23f0f3027208ed, type: 3}
+  - {fileID: 919132149155446097, guid: 3171138b8b5601547837e17b9271c016, type: 3}
+  riderVisorMaterials:
+  - {fileID: 2100000, guid: 43d8eeb4416dd3d4a86efa4b635e0a87, type: 2}
+  - {fileID: 2100000, guid: c9b893363ca33c3488b81577fb8c2c9d, type: 2}
+  - {fileID: 2100000, guid: c3ed663d443e6ed488259f2bcb56b2fe, type: 2}
+  riderBackpackPrefabs:
+  - {fileID: 919132149155446097, guid: 5a1bb49a15c21014497dedea999ce74f, type: 3}
+  - {fileID: 919132149155446097, guid: 28ed6c2100214cd478c4e751ba6c58ec, type: 3}
+  - {fileID: 919132149155446097, guid: 6626e72bf6b9ea749986d5c4daa2877b, type: 3}
+  riderBackpackMaterials:
+  - {fileID: 2100000, guid: ad6a16b77b79a0640905cc2b8c6601dd, type: 2}
+  - {fileID: 2100000, guid: c8f54928e227d6a468c4ff443e0744c6, type: 2}
+  - {fileID: 2100000, guid: f4cbca044725e4d48bd7377eeae446bb, type: 2}
+  michelleJerseyAlbedos:
+  - {fileID: 2800000, guid: 35390bed487a84646901904f9b76d482, type: 3}
+  - {fileID: 2800000, guid: 8c36b864a1dc40544b863e71aba6376d, type: 3}
+  - {fileID: 2800000, guid: 25ba5a7eef4bc554b88f7392f353b097, type: 3}
+  - {fileID: 2800000, guid: 887067626c7a8f1458abc141108933f4, type: 3}
+  - {fileID: 2800000, guid: 9afa6003b91677e49946f24a3f87906e, type: 3}
+  - {fileID: 2800000, guid: 4ee08a2c4c039104abb07c04c62c0f73, type: 3}
+  michelleBodyNormalMap: {fileID: 2800000, guid: 8c33f07bae14bba45ad91cd41fb10ba8, type: 3}
+  carbonSuitWeaveAlbedo: {fileID: 2800000, guid: eed357d3d4b252f4c9dc522ec93d4a51, type: 3}
+  carbonSuitWeaveNormal: {fileID: 2800000, guid: d19928b8f263ed54fb6112585f9d4825, type: 3}
+  hasBakedBikeSockets: 1
+  bakedSaddleLocal: {x: 0, y: 0.9563702, z: -0.5481884}
+  bakedLeftGripPivot: {x: -0.5625774, y: 0.11506446, z: 0.16053405}
+  bakedRightGripPivot: {x: 0.5625774, y: 0.11506446, z: 0.16053405}
+--- !u!4 &722573976
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 722573974}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &409757657
+--- !u!1 &1609261882
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -254,64 +384,48 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 409757659}
-  - component: {fileID: 409757658}
+  - component: {fileID: 1609261884}
+  - component: {fileID: 1609261883}
   m_Layer: 0
-  m_Name: Reflection Probe
+  m_Name: Global Volume
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!215 &409757658
-ReflectionProbe:
+--- !u!114 &1609261883
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 409757657}
+  m_GameObject: {fileID: 1609261882}
   m_Enabled: 1
-  serializedVersion: 2
-  m_Type: 0
-  m_Mode: 1
-  m_RefreshMode: 0
-  m_TimeSlicingMode: 0
-  m_Resolution: 128
-  m_UpdateFrequency: 0
-  m_BoxSize: {x: 120, y: 60, z: 900}
-  m_BoxOffset: {x: 0, y: 0, z: 0}
-  m_NearClip: 0.3
-  m_FarClip: 1000
-  m_ShadowDistance: 100
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IntensityMultiplier: 1
-  m_BlendDistance: 1
-  m_HDR: 1
-  m_BoxProjection: 0
-  m_RenderDynamicObjects: 0
-  m_UseOcclusionCulling: 1
-  m_Importance: 1
-  m_CustomBakedTexture: {fileID: 0}
---- !u!4 &409757659
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 726d97af2e2e26b4c8c292bb3fb1ca8e, type: 2}
+--- !u!4 &1609261884
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 409757657}
+  m_GameObject: {fileID: 1609261882}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 8, z: 40}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &758775191
+--- !u!1 &1727583321
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -319,8 +433,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 758775193}
-  - component: {fileID: 758775192}
+  - component: {fileID: 1727583323}
+  - component: {fileID: 1727583322}
   m_Layer: 0
   m_Name: BikeRun_Track
   m_TagString: Untagged
@@ -328,13 +442,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &758775192
+--- !u!114 &1727583322
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 758775191}
+  m_GameObject: {fileID: 1727583321}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4a77fba47bb6ad649b303030e3516a11, type: 3}
@@ -548,13 +662,13 @@ MonoBehaviour:
   trackWidth: 15.6
   trackLength: 820
   finishZ: 788
---- !u!4 &758775193
+--- !u!4 &1727583323
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 758775191}
+  m_GameObject: {fileID: 1727583321}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -563,7 +677,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &825776637
+--- !u!1 &2022278039
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -571,155 +685,64 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 825776642}
-  - component: {fileID: 825776641}
-  - component: {fileID: 825776640}
-  - component: {fileID: 825776639}
-  - component: {fileID: 825776638}
+  - component: {fileID: 2022278041}
+  - component: {fileID: 2022278040}
   m_Layer: 0
-  m_Name: Main Camera
-  m_TagString: MainCamera
+  m_Name: Reflection Probe
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &825776638
-MonoBehaviour:
+--- !u!215 &2022278040
+ReflectionProbe:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 825776637}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c8e6ecad721c0624da1b0c8d01c906b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BikeRun.BikeRunCamera
-  targetBike: {fileID: 0}
-  mode: 0
-  baseChaseOffset: {x: 0, y: 3.85, z: -8}
-  jumpChaseOffset: {x: 0, y: 4.35, z: -9.2}
-  normalFov: 60
-  boostFov: 71
---- !u!114 &825776639
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 825776637}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
-  m_RenderShadows: 1
-  m_RequiresDepthTextureOption: 2
-  m_RequiresOpaqueTextureOption: 2
-  m_CameraType: 0
-  m_Cameras: []
-  m_RendererIndex: -1
-  m_VolumeLayerMask:
-    serializedVersion: 2
-    m_Bits: 1
-  m_VolumeTrigger: {fileID: 0}
-  m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 1
-  m_Antialiasing: 2
-  m_AntialiasingQuality: 2
-  m_StopNaN: 0
-  m_Dithering: 0
-  m_ClearDepth: 1
-  m_AllowXRRendering: 1
-  m_AllowHDROutput: 1
-  m_UseScreenCoordOverride: 0
-  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
-  m_RequiresDepthTexture: 0
-  m_RequiresColorTexture: 0
-  m_TaaSettings:
-    m_Quality: 3
-    m_FrameInfluence: 0.1
-    m_JitterScale: 1
-    m_MipBias: 0
-    m_VarianceClampScale: 0.9
-    m_ContrastAdaptiveSharpening: 0
-  m_Version: 2
---- !u!81 &825776640
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 825776637}
-  m_Enabled: 1
---- !u!20 &825776641
-Camera:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 825776637}
+  m_GameObject: {fileID: 2022278039}
   m_Enabled: 1
   serializedVersion: 2
+  m_Type: 0
+  m_Mode: 1
+  m_RefreshMode: 0
+  m_TimeSlicingMode: 0
+  m_Resolution: 128
+  m_UpdateFrequency: 0
+  m_BoxSize: {x: 120, y: 60, z: 900}
+  m_BoxOffset: {x: 0, y: 0, z: 0}
+  m_NearClip: 0.3
+  m_FarClip: 1000
+  m_ShadowDistance: 100
   m_ClearFlags: 1
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_projectionMatrixMode: 1
-  m_GateFitMode: 2
-  m_FOVAxisMode: 0
-  m_Iso: 200
-  m_ShutterSpeed: 0.005
-  m_Aperture: 16
-  m_FocusDistance: 10
-  m_FocalLength: 50
-  m_BladeCount: 5
-  m_Curvature: {x: 2, y: 11}
-  m_BarrelClipping: 0.25
-  m_Anamorphism: 0
-  m_SensorSize: {x: 36, y: 24}
-  m_LensShift: {x: 0, y: 0}
-  m_NormalizedViewPortRect:
-    serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
-  near clip plane: 0.25
-  far clip plane: 450
-  field of view: 58
-  orthographic: 0
-  orthographic size: 5
-  m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_RenderingPath: -1
-  m_TargetTexture: {fileID: 0}
-  m_TargetDisplay: 0
-  m_TargetEye: 3
+  m_IntensityMultiplier: 1
+  m_BlendDistance: 1
   m_HDR: 1
-  m_AllowMSAA: 1
-  m_AllowDynamicResolution: 0
-  m_ForceIntoRT: 0
-  m_OcclusionCulling: 1
-  m_StereoConvergence: 10
-  m_StereoSeparation: 0.022
---- !u!4 &825776642
+  m_BoxProjection: 0
+  m_RenderDynamicObjects: 0
+  m_UseOcclusionCulling: 1
+  m_Importance: 1
+  m_CustomBakedTexture: {fileID: 0}
+--- !u!4 &2022278041
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 825776637}
+  m_GameObject: {fileID: 2022278039}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.048079003, y: 0.92163014, z: -0.12123491, w: -0.3654975}
-  m_LocalPosition: {x: 3.2, y: 2.2, z: 3.4}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 8, z: 40}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1541762872
+--- !u!1 &2140225154
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -727,142 +750,119 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1541762874}
-  - component: {fileID: 1541762873}
+  - component: {fileID: 2140225157}
+  - component: {fileID: 2140225155}
+  - component: {fileID: 2140225156}
   m_Layer: 0
-  m_Name: BikeRun_GameManager
+  m_Name: Directional Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1541762873
+--- !u!108 &2140225155
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140225154}
+  m_Enabled: 1
+  serializedVersion: 13
+  m_Type: 1
+  m_Color: {r: 1, g: 0.97, b: 0.91, a: 1}
+  m_Intensity: 1.88
+  m_Range: 10
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 0.76
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShapeRadius: 0.025
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!114 &2140225156
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1541762872}
+  m_GameObject: {fileID: 2140225154}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c58cd95e113c4b1489b2bafd9bc8e72b, type: 3}
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BikeRun.BikeRunGameManager
-  bicyclePrefab: {fileID: 185195118082433056, guid: ea714c75776e0674880298b9e1c70fe8, type: 3}
-  riderPrefabs:
-  - {fileID: 8771091787928289351, guid: 99a6ee51ef4c61a41b138ce22c898ca3, type: 3}
-  - {fileID: 8771091787928289351, guid: 54b419da9a294cb45bb9be8239609a76, type: 3}
-  trackGenerator: {fileID: 758775192}
-  bikeCamera: {fileID: 825776638}
-  mainSunLight: {fileID: 171428482}
-  modernSkyMaterial: {fileID: 2100000, guid: ed09c10bbd58bfa469323d933170b51c, type: 2}
-  hdriSkySunnyBlue: {fileID: 2100000, guid: 09ba558973a93a54c9dd6921dcf52800, type: 2}
-  hdriSkyGoldenSunset: {fileID: 2100000, guid: 5ddec1f26af18da48b0e27914990b909, type: 2}
-  hdriSkyClearCrisp: {fileID: 2100000, guid: 50496b0990285924482690f511379b6a, type: 2}
-  hdriCubeSunnyBlue: {fileID: 8900000, guid: db69e6742250aca478b01c0e719644d9, type: 3}
-  hdriCubeGoldenSunset: {fileID: 8900000, guid: 4572c57aa2eac474e91c742af3f293a8, type: 3}
-  hdriCubeClearCrisp: {fileID: 8900000, guid: 9ec0a971d3328f84795843be32a257d5, type: 3}
-  prefabMotorcycleShell: {fileID: -3362251837780820082, guid: 36f26a4918b893f409bd3f9d3048387a, type: 3}
-  prefabCyberSpeederShell: {fileID: -6424396306896411242, guid: a8c7ebffda102f741ba8033fe5a8b88a, type: 3}
-  ui: {fileID: 0}
-  riderHelmetPrefabs:
-  - {fileID: 919132149155446097, guid: 7a3196a1ec643ec4eb8859f62abf837c, type: 3}
-  - {fileID: 919132149155446097, guid: f70a73dc566e8ae4682dcac3373c77ac, type: 3}
-  - {fileID: 919132149155446097, guid: e722a74586cabb24aa09499061011d49, type: 3}
-  - {fileID: 919132149155446097, guid: c8fd478392a67f240988324902f7cc9b, type: 3}
-  riderHelmetMaterials:
-  - {fileID: 2100000, guid: 2a525a0e02a552342abab238706c930c, type: 2}
-  - {fileID: 2100000, guid: bb14572de36e3a44fb92820f92a58541, type: 2}
-  - {fileID: 2100000, guid: 0da1993ff6eb56d44be2e464ec5b674c, type: 2}
-  - {fileID: 2100000, guid: 33dd00b9fb8fb234cab887ca79a1a9ca, type: 2}
-  riderVisorPrefabs:
-  - {fileID: 919132149155446097, guid: 26a6688cb86817441a8adbd86d3315c5, type: 3}
-  - {fileID: 919132149155446097, guid: 8a8f69f795b334846b23f0f3027208ed, type: 3}
-  - {fileID: 919132149155446097, guid: 3171138b8b5601547837e17b9271c016, type: 3}
-  riderVisorMaterials:
-  - {fileID: 2100000, guid: 43d8eeb4416dd3d4a86efa4b635e0a87, type: 2}
-  - {fileID: 2100000, guid: c9b893363ca33c3488b81577fb8c2c9d, type: 2}
-  - {fileID: 2100000, guid: c3ed663d443e6ed488259f2bcb56b2fe, type: 2}
-  riderBackpackPrefabs:
-  - {fileID: 919132149155446097, guid: 5a1bb49a15c21014497dedea999ce74f, type: 3}
-  - {fileID: 919132149155446097, guid: 28ed6c2100214cd478c4e751ba6c58ec, type: 3}
-  - {fileID: 919132149155446097, guid: 6626e72bf6b9ea749986d5c4daa2877b, type: 3}
-  riderBackpackMaterials:
-  - {fileID: 2100000, guid: ad6a16b77b79a0640905cc2b8c6601dd, type: 2}
-  - {fileID: 2100000, guid: c8f54928e227d6a468c4ff443e0744c6, type: 2}
-  - {fileID: 2100000, guid: f4cbca044725e4d48bd7377eeae446bb, type: 2}
-  michelleJerseyAlbedos:
-  - {fileID: 2800000, guid: 35390bed487a84646901904f9b76d482, type: 3}
-  - {fileID: 2800000, guid: 8c36b864a1dc40544b863e71aba6376d, type: 3}
-  - {fileID: 2800000, guid: 25ba5a7eef4bc554b88f7392f353b097, type: 3}
-  - {fileID: 2800000, guid: 887067626c7a8f1458abc141108933f4, type: 3}
-  - {fileID: 2800000, guid: 9afa6003b91677e49946f24a3f87906e, type: 3}
-  - {fileID: 2800000, guid: 4ee08a2c4c039104abb07c04c62c0f73, type: 3}
-  michelleBodyNormalMap: {fileID: 2800000, guid: 8c33f07bae14bba45ad91cd41fb10ba8, type: 3}
-  carbonSuitWeaveAlbedo: {fileID: 2800000, guid: eed357d3d4b252f4c9dc522ec93d4a51, type: 3}
-  carbonSuitWeaveNormal: {fileID: 2800000, guid: d19928b8f263ed54fb6112585f9d4825, type: 3}
-  hasBakedBikeSockets: 1
-  bakedSaddleLocal: {x: 0, y: 0.9563702, z: -0.5481884}
-  bakedLeftGripPivot: {x: -0.5625774, y: 0.11506446, z: 0.16053405}
-  bakedRightGripPivot: {x: 0.5625774, y: 0.11506446, z: 0.16053405}
---- !u!4 &1541762874
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!4 &2140225157
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1541762872}
+  m_GameObject: {fileID: 2140225154}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1753237315
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1753237317}
-  - component: {fileID: 1753237316}
-  m_Layer: 0
-  m_Name: Global Volume
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1753237316
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1753237315}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
-  m_IsGlobal: 1
-  priority: 0
-  blendDistance: 0
-  weight: 1
-  sharedProfile: {fileID: 11400000, guid: 726d97af2e2e26b4c8c292bb3fb1ca8e, type: 2}
---- !u!4 &1753237317
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1753237315}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.37365806, y: -0.26912957, z: 0.11423872, w: 0.88028324}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -873,9 +873,9 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 171428484}
-  - {fileID: 1753237317}
-  - {fileID: 409757659}
-  - {fileID: 825776642}
-  - {fileID: 758775193}
-  - {fileID: 1541762874}
+  - {fileID: 2140225157}
+  - {fileID: 1609261884}
+  - {fileID: 2022278041}
+  - {fileID: 531399793}
+  - {fileID: 1727583323}
+  - {fileID: 722573976}

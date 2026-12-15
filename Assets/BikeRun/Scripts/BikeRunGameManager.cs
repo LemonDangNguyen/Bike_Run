@@ -803,7 +803,11 @@ namespace BikeRun
             if (_playerBike.HasHeldTacticalItem)
                 return TryFireHeldTacticalItem();
 
-            // 2. Otherwise perform a high-impact Melee Side-Kick / Shoulder Slam Attack!
+            // 2. In Asphalt 9 TouchDrive Mode, 1-tap [ATK] unleashes the full 360° Spin Knockdown (& projectile parry)!
+            if (BikeRunSettings.AutoDriveEnabled)
+                return _playerBike.TryTriggerAsphalt360Spin();
+
+            // 3. Classic Manual Mode Melee Side-Kick / Shoulder Slam Attack:
             if (_playerBike.MeleeCooldownRemaining > 0.01f)
                 return false;
 

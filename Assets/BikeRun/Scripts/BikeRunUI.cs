@@ -301,7 +301,7 @@ namespace BikeRun
         private Text _nitroFireText;
         private BikeRunButtonJuice _nitroBtnJuice;
 
-        // Minimalist Flat Armed Tactical Weapon Chip (ONLY visible while holding Hammer / Cryo / EMP / 24K!)
+        // Always-Visible Flat Smoked-Glass Asphalt-9 [ATK] Trigger (Fires Weapon OR Unleashes 360° Spin Knockdown!)
         private GameObject _tacticalWeaponGo;
         private Button _tacticalWeaponBtn;
         private BikeRunButtonJuice _tacticalWeaponJuice;
@@ -309,6 +309,7 @@ namespace BikeRun
         private Image _tacticalWeaponAccentBar;
         private Image _tacticalWeaponIcon;
         private Text _tacticalWeaponTxt;
+        private Text _tacticalWeaponSubTxt;
 
         // Skewed Checkered Event Ribbons & Callouts
         private GameObject _draftBadgeGo;
@@ -362,6 +363,11 @@ namespace BikeRun
         private Image _resHeaderIcon;
         private Text _resRankBadgeTxt;
         private Text _resRankTitle;
+        private Sprite _starburstHaloSprite;
+        private Sprite _starArchCrestSprite;
+        private GameObject _resStarCrestBackdropGo;
+        private Image[] _resStarHaloImgs = new Image[3];
+        private RectTransform[] _resStarHaloRects = new RectTransform[3];
         private Image[] _resStarImgs = new Image[3];
         private RectTransform[] _resStarRects = new RectTransform[3];
         private Text _resSubtitle;
@@ -1634,22 +1640,24 @@ namespace BikeRun
             _draftBadgeGo = draftBg.gameObject;
             _draftBadgeGo.SetActive(false);
 
-            // Minimalist Flat Armed Tactical Weapon Chip (ONLY appears when holding Hammer / Cryo / EMP / 24K!)
-            var weaponBtn = CreateSpriteButton("TacticalWeaponSlamBtn", _hudPanel.transform, _a9FlatGlassSprite, "", 16, Color.white,
-                new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(24, 94), new Vector2(252, 52),
-                () => { if (_gm != null) _gm.TryFireHeldTacticalItem(); }, idlePulse: false);
+            // Always-Visible Flat Smoked-Glass Asphalt-9 [ATK] Button (Docked cleanly above Right Nitro Strip: 1-Tap Weapon Fire / 360° Knockdown!)
+            var weaponBtn = CreateSpriteButton("TacticalWeaponSlamBtn", _hudPanel.transform, _a9FlatGlassSprite, "", 17, Color.white,
+                new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24, 96), new Vector2(252, 66),
+                () => { if (_gm != null) _gm.TryTriggerAttackAction(); }, idlePulse: false);
             _tacticalWeaponGo = weaponBtn.gameObject;
             _tacticalWeaponBtn = weaponBtn;
             _tacticalWeaponJuice = weaponBtn.GetComponent<BikeRunButtonJuice>();
             _tacticalWeaponBg = weaponBtn.GetComponent<Image>();
-            _tacticalWeaponBg.color = new Color(0.05f, 0.08f, 0.16f, 0.68f);
+            _tacticalWeaponBg.color = new Color(0.04f, 0.07f, 0.14f, 0.50f);
             _tacticalWeaponAccentBar = CreateSimpleImage("WpnAccent", weaponBtn.transform, _fallbackSprite,
-                new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, 0.5f), Vector2.zero, new Vector2(4, 0));
+                new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(0, 3));
             _tacticalWeaponAccentBar.color = ColFlame;
             _tacticalWeaponAccentBar.raycastTarget = false;
-            _tacticalWeaponIcon = CreateIcon("WpnIc", weaponBtn.transform, _icHammerThrow, new Vector2(0, 0.5f), new Vector2(26, 0), new Vector2(32, 32));
-            _tacticalWeaponTxt = CreateGameText("WpnTxt", weaponBtn.transform, "BÚA CHIẾN • 2X TRÁI", 15, Color.white, TextAnchor.MiddleLeft);
-            StretchRect(_tacticalWeaponTxt.rectTransform, 48, 10, 2, 2);
+            _tacticalWeaponIcon = CreateIcon("WpnIc", weaponBtn.transform, _icHammerThrow, new Vector2(1, 0.5f), new Vector2(-28, 1), new Vector2(36, 36));
+            _tacticalWeaponTxt = CreateGameText("WpnTxt", weaponBtn.transform, "ATK • XOAY 360°", 17, Color.white, TextAnchor.LowerRight);
+            StretchRect(_tacticalWeaponTxt.rectTransform, 10, 54, 28, 4);
+            _tacticalWeaponSubTxt = CreateGameText("WpnSubTxt", weaponBtn.transform, "HÚC ĐỊCH & GẠT ĐẠN", 13, new Color(0.80f, 0.88f, 1f, 0.80f), TextAnchor.UpperRight);
+            StretchRect(_tacticalWeaponSubTxt.rectTransform, 10, 54, 5, 36);
             _tacticalWeaponGo.SetActive(false);
 
             // Manual-Mode Fallback Nitro Button (Hidden by default in Asphalt-9 TouchDrive mode!)
@@ -1752,15 +1760,35 @@ namespace BikeRun
             _resSubtitle = CreateGameText("Sub", _resHeaderRibbon.transform, "HOÀN THÀNH MÀN 1-1 • ĐÔ THỊ SKATE", 18, Color.white, TextAnchor.UpperCenter);
             StretchRect(_resSubtitle.rectTransform, 128, 72, 12, 74);
 
-            // 3 Giant Arched Championship 3D Gold Stars popping proudly over the open 3D Victory Scene!
-            float[] starXs   = { -114f, 0f, 114f };
-            float[] starYs   = { -198f, -184f, -198f };
-            float[] starSzs  = { 78f, 96f, 78f };
-            float[] starAngs = { 7f, 0f, -7f };
+            // 3 GIANT RADIANT CHAMPIONSHIP 3D GOLD STARS (148px / 184px / 148px + Dark Velvet Contrast Arch + Rotating 12-Ray Golden Sunburst!)
+            _starburstHaloSprite = CreateGoldenStarburstSprite(256);
+            _starArchCrestSprite = CreateSoftOvalVignetteSprite(256, 128);
+
+            var starCrestBg = CreateSimpleImage("StarContrastCrest", _resultPanel.transform, _starArchCrestSprite,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -244f), new Vector2(680f, 256f));
+            starCrestBg.color = new Color(0.02f, 0.04f, 0.11f, 0.76f);
+            starCrestBg.raycastTarget = false;
+            _resStarCrestBackdropGo = starCrestBg.gameObject;
+
+            float[] starXs   = { -180f, 0f, 180f };
+            float[] starYs   = { -254f, -228f, -254f };
+            float[] starSzs  = { 148f, 184f, 148f };
+            float[] haloSzs  = { 276f, 344f, 276f };
+            float[] starAngs = { 8f, 0f, -8f };
             for (int i = 0; i < 3; i++)
             {
+                var haloImg = CreateSimpleImage($"ResStarHalo_{i}", _resultPanel.transform, _starburstHaloSprite,
+                    new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(starXs[i], starYs[i]), new Vector2(haloSzs[i], haloSzs[i]));
+                haloImg.color = new Color(1.0f, 0.86f, 0.24f, 0.94f);
+                haloImg.raycastTarget = false;
+                _resStarHaloImgs[i] = haloImg;
+                _resStarHaloRects[i] = haloImg.rectTransform;
+
                 _resStarImgs[i] = CreateIcon($"ResStar_{i}", _resultPanel.transform, _icStarFull,
                     new Vector2(0.5f, 1f), new Vector2(starXs[i], starYs[i]), new Vector2(starSzs[i], starSzs[i]));
+                var starShadow = _resStarImgs[i].gameObject.AddComponent<Shadow>();
+                starShadow.effectColor = new Color(0f, 0f, 0f, 0.72f);
+                starShadow.effectDistance = new Vector2(0f, -8f);
                 _resStarRects[i] = _resStarImgs[i].rectTransform;
                 _resStarRects[i].localRotation = Quaternion.Euler(0f, 0f, starAngs[i]);
             }
@@ -1779,9 +1807,9 @@ namespace BikeRun
                 _resObjCardImgs[m] = objCard;
 
                 _resObjStarImgs[m] = CreateIcon("St", objCard.transform, _icStarEmpty,
-                    new Vector2(0f, 0.5f), new Vector2(34f, 2f), new Vector2(36f, 36f));
+                    new Vector2(0f, 0.5f), new Vector2(34f, 2f), new Vector2(46f, 46f));
                 _resObjTexts[m] = CreateGameText("ObjTxt", objCard.transform, "", 16, Color.white, TextAnchor.MiddleLeft);
-                StretchRect(_resObjTexts[m].rectTransform, 58, 14, 10, 8);
+                StretchRect(_resObjTexts[m].rectTransform, 64, 14, 10, 8);
             }
 
             // Row B: 3 Upright Collectible 3D Rarity Loot Shields (Gold Coins | Cyan Blueprints | Emerald Trophy & 5-Pip Gear Chest!)
@@ -3733,39 +3761,89 @@ namespace BikeRun
             if (_draftBadgeGo.activeSelf != bike.isDrafting)
                 _draftBadgeGo.SetActive(bike.isDrafting);
 
-            // Minimalist Flat Armed Weapon Chip: ONLY visible when player actually holds a Tactical Weapon!
+            // Always-Visible Flat Smoked-Glass [ATK] Button during Racing (1-Tap Weapon Fire OR 360° Spin Knockdown)!
             if (_tacticalWeaponGo != null)
             {
-                bool showWpn = _gm.State == BikeRunState.Racing && bike.HasHeldTacticalItem;
-                if (_tacticalWeaponGo.activeSelf != showWpn)
-                    _tacticalWeaponGo.SetActive(showWpn);
+                bool showAtk = _gm.State == BikeRunState.Racing;
+                if (_tacticalWeaponGo.activeSelf != showAtk)
+                    _tacticalWeaponGo.SetActive(showAtk);
 
-                if (showWpn)
+                if (showAtk)
                 {
-                    BikeRunPowerupType wt = (BikeRunPowerupType)bike.heldTacticalItem;
-                    if (wt == BikeRunPowerupType.EmpShockwave)
+                    var atkRt = _tacticalWeaponGo.GetComponent<RectTransform>();
+                    if (atkRt != null)
+                        atkRt.anchoredPosition = autoMode ? new Vector2(-24f, 96f) : new Vector2(-24f, 232f);
+
+                    if (bike.HasHeldTacticalItem)
                     {
-                        if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = shockwaveViolet;
-                        _tacticalWeaponIcon.sprite = _icEmp;
-                        _tacticalWeaponTxt.text = vi ? "SÉT EMP • 2X TRÁI / CHẠM" : "EMP • 2X LEFT / TAP";
-                    }
-                    else if (wt == BikeRunPowerupType.CrashHammer)
-                    {
-                        if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = ColFlame;
-                        _tacticalWeaponIcon.sprite = _icHammerThrow;
-                        _tacticalWeaponTxt.text = vi ? "BÚA CHIẾN • 2X TRÁI / CHẠM" : "HAMMER • 2X LEFT / TAP";
-                    }
-                    else if (wt == BikeRunPowerupType.CryoSlowBomb)
-                    {
-                        if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = ColCyanNeon;
-                        _tacticalWeaponIcon.sprite = _icCryoBomb;
-                        _tacticalWeaponTxt.text = vi ? "BOM BĂNG • 2X TRÁI / CHẠM" : "CRYO • 2X LEFT / TAP";
+                        if (_tacticalWeaponBtn != null) _tacticalWeaponBtn.interactable = true;
+                        if (_tacticalWeaponJuice != null) _tacticalWeaponJuice.idlePulse = true;
+                        BikeRunPowerupType wt = (BikeRunPowerupType)bike.heldTacticalItem;
+                        if (wt == BikeRunPowerupType.EmpShockwave)
+                        {
+                            _tacticalWeaponBg.color = new Color(0.26f, 0.06f, 0.40f, 0.70f);
+                            if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = shockwaveViolet;
+                            _tacticalWeaponIcon.sprite = _icEmp;
+                            _tacticalWeaponTxt.text = vi ? "ATK • SÉT EMP!" : "ATK • FIRE EMP!";
+                            if (_tacticalWeaponSubTxt != null) _tacticalWeaponSubTxt.text = vi ? "BẤM ĐÁNH VĂNG CẢ CỤM" : "TAP FOR EMP BLAST";
+                        }
+                        else if (wt == BikeRunPowerupType.CrashHammer)
+                        {
+                            _tacticalWeaponBg.color = new Color(0.40f, 0.08f, 0.05f, 0.70f);
+                            if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = ColFlame;
+                            _tacticalWeaponIcon.sprite = _icHammerThrow;
+                            _tacticalWeaponTxt.text = vi ? "ATK • NÉM BÚA!" : "ATK • HAMMER!";
+                            if (_tacticalWeaponSubTxt != null) _tacticalWeaponSubTxt.text = vi ? "BẤM NÉM HẠ ĐỐI THỦ" : "TAP TO WRECK RIVAL";
+                        }
+                        else if (wt == BikeRunPowerupType.CryoSlowBomb)
+                        {
+                            _tacticalWeaponBg.color = new Color(0.04f, 0.22f, 0.38f, 0.70f);
+                            if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = ColCyanNeon;
+                            _tacticalWeaponIcon.sprite = _icCryoBomb;
+                            _tacticalWeaponTxt.text = vi ? "ATK • BOM BĂNG!" : "ATK • CRYO BOMB!";
+                            if (_tacticalWeaponSubTxt != null) _tacticalWeaponSubTxt.text = vi ? "BẤM ĐÓNG BĂNG ĐỊCH" : "TAP TO FREEZE PACK";
+                        }
+                        else
+                        {
+                            _tacticalWeaponBg.color = new Color(0.36f, 0.25f, 0.04f, 0.70f);
+                            if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = ColGold;
+                            _tacticalWeaponIcon.sprite = _icStarFull;
+                            _tacticalWeaponTxt.text = vi ? "ATK • HÓA 24K!" : "ATK • 24K CORE!";
+                            if (_tacticalWeaponSubTxt != null) _tacticalWeaponSubTxt.text = vi ? "BẤT TỬ & NHÂN ĐÔI XU" : "INVINCIBLE & 2X COINS";
+                        }
                     }
                     else
                     {
-                        if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = ColGold;
-                        _tacticalWeaponIcon.sprite = _icStarFull;
-                        _tacticalWeaponTxt.text = vi ? "LÕI 24K • 2X TRÁI / CHẠM" : "24K CORE • 2X LEFT / TAP";
+                        float cd = bike.MeleeCooldownRemaining;
+                        bool cooling = cd > 0.05f;
+                        bool targetNear = !cooling && _gm.HasMeleeTargetInRange(out _);
+                        if (_tacticalWeaponBtn != null) _tacticalWeaponBtn.interactable = !cooling;
+                        if (_tacticalWeaponJuice != null) _tacticalWeaponJuice.idlePulse = targetNear;
+
+                        if (cooling)
+                        {
+                            _tacticalWeaponBg.color = new Color(0.03f, 0.05f, 0.10f, 0.28f);
+                            if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = new Color(0.5f, 0.58f, 0.70f, 0.35f);
+                            _tacticalWeaponIcon.sprite = _icSonic;
+                            _tacticalWeaponTxt.text = $"ATK  {cd:F1}s";
+                            if (_tacticalWeaponSubTxt != null) _tacticalWeaponSubTxt.text = vi ? "ĐANG HỒI ĐÒN..." : "RECHARGING...";
+                        }
+                        else if (targetNear)
+                        {
+                            _tacticalWeaponBg.color = new Color(0.46f, 0.07f, 0.07f, 0.72f);
+                            if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = ColFlame;
+                            _tacticalWeaponIcon.sprite = _icHammerThrow;
+                            _tacticalWeaponTxt.text = vi ? "ATK • HÚC 360°!" : "ATK • 360° SLAM!";
+                            if (_tacticalWeaponSubTxt != null) _tacticalWeaponSubTxt.text = vi ? "ĐỊCH TRONG TẦM ĐÁNH!" : "RIVAL IN STRIKE RANGE!";
+                        }
+                        else
+                        {
+                            _tacticalWeaponBg.color = new Color(0.04f, 0.07f, 0.14f, 0.46f);
+                            if (_tacticalWeaponAccentBar != null) _tacticalWeaponAccentBar.color = new Color(1f, 0.58f, 0.18f, 0.75f);
+                            _tacticalWeaponIcon.sprite = _icSonic;
+                            _tacticalWeaponTxt.text = vi ? "ATK • XOAY 360°" : "ATK • 360° SPIN";
+                            if (_tacticalWeaponSubTxt != null) _tacticalWeaponSubTxt.text = vi ? "BẤM HÚC ĐỊCH & GẠT ĐẠN" : "TAP TO SLAM & PARRY";
+                        }
                     }
                 }
             }
@@ -3976,8 +4054,17 @@ namespace BikeRun
                 _resSubtitle.color = ColGold;
             }
 
+            if (_resStarCrestBackdropGo != null)
+                _resStarCrestBackdropGo.SetActive(true);
+
             for (int i = 0; i < 3; i++)
-                _resStarImgs[i].sprite = data.StarsEarned >= (i + 1) ? _icStarFull : _icStarEmpty;
+            {
+                bool earned = data.StarsEarned >= (i + 1);
+                _resStarImgs[i].sprite = earned ? _icStarFull : _icStarEmpty;
+                _resStarImgs[i].color = earned ? Color.white : new Color(0.70f, 0.76f, 0.86f, 0.62f);
+                if (_resStarHaloImgs[i] != null)
+                    _resStarHaloImgs[i].gameObject.SetActive(earned);
+            }
 
             // Populate 3-Star Stage Mission Checklist directly from actual gameplay rules!
             string obj1, obj2, obj3;
@@ -4168,20 +4255,43 @@ namespace BikeRun
 
             UpdateTutorialOverlay(dt);
 
-            // 3. Sequential Elastic Star Pop-In Animation on Championship Podium Screen!
+            // 3. Sequential Elastic Hero Star Slam-In + Rotating 12-Ray Golden Sunburst Halo Animation!
             if (_resultPanel != null && _resultPanel.activeSelf)
             {
                 _resultAnimTime += dt;
                 for (int i = 0; i < 3; i++)
                 {
                     if (_resStarRects[i] == null) continue;
-                    float delay = 0.10f + i * 0.14f;
-                    float t = Mathf.Clamp01((_resultAnimTime - delay) / 0.26f);
+                    float delay = 0.08f + i * 0.16f;
+                    float t = Mathf.Clamp01((_resultAnimTime - delay) / 0.30f);
                     bool earned = i < _resultEarnedStars;
-                    float overshoot = earned
-                        ? (t < 1f ? Mathf.Sin(t * Mathf.PI * 0.82f) / Mathf.Sin(Mathf.PI * 0.82f) : 1f + Mathf.Sin((_resultAnimTime + i) * 3.4f) * 0.03f)
-                        : Mathf.SmoothStep(0.6f, 1f, t);
-                    _resStarRects[i].localScale = Vector3.one * Mathf.Max(0.01f, overshoot);
+                    float starScale;
+                    if (earned)
+                    {
+                        if (t <= 0.001f)
+                            starScale = 0.01f;
+                        else if (t < 1f)
+                            starScale = Mathf.Sin(t * Mathf.PI * 0.78f) / Mathf.Sin(Mathf.PI * 0.78f) * 1.12f - 0.12f * t;
+                        else
+                            starScale = 1.0f + Mathf.Sin((_resultAnimTime * 3.8f) + i * 1.1f) * 0.045f;
+                    }
+                    else
+                    {
+                        starScale = Mathf.SmoothStep(0.55f, 0.84f, t);
+                    }
+                    _resStarRects[i].localScale = Vector3.one * Mathf.Max(0.01f, starScale);
+
+                    if (_resStarHaloRects[i] != null && _resStarHaloImgs[i] != null && earned)
+                    {
+                        float spinSpeed = (i == 1) ? 24f : -19f;
+                        _resStarHaloRects[i].localRotation = Quaternion.Euler(0f, 0f, _resultAnimTime * spinSpeed + i * 30f);
+                        float haloPulse = t < 1f ? t * 1.18f : (0.96f + Mathf.Sin(_resultAnimTime * 4.2f + i) * 0.08f);
+                        _resStarHaloRects[i].localScale = Vector3.one * Mathf.Max(0.01f, haloPulse);
+                        float alpha = Mathf.Clamp01(t * 1.4f) * (0.84f + Mathf.Sin(_resultAnimTime * 4.2f + i) * 0.14f);
+                        _resStarHaloImgs[i].color = (i == 1)
+                            ? new Color(1.00f, 0.90f, 0.32f, alpha)
+                            : new Color(1.00f, 0.82f, 0.22f, alpha * 0.92f);
+                    }
                 }
             }
 
@@ -4457,6 +4567,75 @@ namespace BikeRun
 
             Vector4 border = new Vector4(radius, radius, radius, radius);
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+        }
+
+        private static Sprite CreateGoldenStarburstSprite(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+
+            var pixels = new Color32[size * size];
+            float half = size * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y + 0.5f - half) / half;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f - half) / half;
+                    float dist = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (dist >= 1f)
+                    {
+                        pixels[y * size + x] = new Color32(255, 255, 255, 0);
+                        continue;
+                    }
+
+                    float angle = Mathf.Atan2(ny, nx);
+                    // 12 crisp primary + secondary sunburst beams + rich warm radial bloom halo
+                    float rayMain = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(angle * 6f)), 6f);
+                    float raySub  = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(angle * 6f)), 10f) * 0.55f;
+                    float radialCore = Mathf.Pow(1f - dist, 2.15f);
+                    float rayFalloff = Mathf.Pow(1f - dist, 1.35f) * Mathf.SmoothStep(0.10f, 0.34f, dist);
+                    float ringRim = Mathf.Exp(-Mathf.Pow((dist - 0.52f) / 0.045f, 2f)) * 0.28f;
+
+                    float intensity = Mathf.Clamp01(radialCore * 0.88f + (rayMain * 0.62f + raySub * 0.36f) * rayFalloff + ringRim);
+                    byte r = 255;
+                    byte g = (byte)Mathf.RoundToInt(Mathf.Lerp(175f, 252f, Mathf.Clamp01(radialCore * 1.4f)));
+                    byte b = (byte)Mathf.RoundToInt(Mathf.Lerp(40f, 195f, Mathf.Clamp01(radialCore * 1.6f)));
+                    byte a = (byte)Mathf.RoundToInt(intensity * 255f);
+                    pixels[y * size + x] = new Color32(r, g, b, a);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static Sprite CreateSoftOvalVignetteSprite(int w, int h)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+
+            var pixels = new Color32[w * h];
+            float hw = w * 0.5f;
+            float hh = h * 0.5f;
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (y + 0.5f - hh) / hh;
+                for (int x = 0; x < w; x++)
+                {
+                    float nx = (x + 0.5f - hw) / hw;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    float alpha = d >= 1f ? 0f : Mathf.Pow(1f - d * d, 1.65f);
+                    pixels[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
         }
     }
 }
