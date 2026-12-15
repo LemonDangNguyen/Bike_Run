@@ -117,6 +117,7 @@ namespace BikeRun
             { "ĐỘ NHẠY TAY LÁI", "STEER SENSITIVITY" },
             { "ĐỒ HỌA & KHUNG HÌNH", "GRAPHICS & FPS" },
             { "RUNG CHẤN VA CHẠM", "CAMERA SHAKE" },
+            { "CHẾ ĐỘ LÁI XE", "DRIVING CONTROLS" },
             { "THANH DẪN HƯỚNG LÁI", "STEER GUIDE BAR" },
             { "BIKER RUN 3D PRO • BẢN SONG NGỮ ANH-VIỆT • TỰ ĐỘNG LƯU", "BIKER RUN 3D PRO • EN/VI BILINGUAL • AUTO-SAVE ENABLED" },
             { "BẬT LẠI HƯỚNG DẪN", "REPLAY TUTORIAL" },

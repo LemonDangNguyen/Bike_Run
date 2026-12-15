@@ -103,13 +103,35 @@ namespace BikeRun
         private float _rampLaunchCooldown;
         private float _boostExtraSpeed = 4.6f;
         private bool _isNitroOverdrive;
+        private bool _isShockwaveNitro;
+        private bool _canUpgradeNitroToShockwave;
+        private float _nitroLastTapTime = -10f;
         private float _hudButtonTapGraceTimer;
         private float _crashWipeoutTimer;
         private float _crashSideSign = 1f;
         private float _crashDuration = 1.38f;
         private BikeRunRiderIK _cachedRiderIk;
 
+        // Asphalt TouchDrive Auto-Steer + Brake/Drift + 3-Lane Switching + Melee Side-Slam State!
+        private int _touchDriveLaneIndex = 0;       // -1 = Left Lane, 0 = Center Apex, +1 = Right Lane
+        private bool _isBrakeDriftButtonHeld;
+        private bool _isCountdownRevButtonHeld;
+        private bool _isDrifting;
+        private float _driftSideSign = 1f;
+        private float _driftSlipVisualDeg;
+        private float _driftDurationAccum;
+        private float _meleeAttackCooldown;
+        private float _meleeLungeVisualTimer;
+        private float _meleeLungeSideSign = 1f;
+        private bool _touchSwipeArmed;
+        private Vector2 _touchSwipeStartPos;
+        private int _touchSwipeFingerId = -1;
+
         public bool IsWipeoutCrashed => _crashWipeoutTimer > 0f;
+        public bool IsDrifting => _isDrifting;
+        public bool IsShockwaveNitro => _isShockwaveNitro && boostTimer > 0f;
+        public int TouchDriveLaneIndex => _touchDriveLaneIndex;
+        public float MeleeCooldownRemaining => Mathf.Max(0f, _meleeAttackCooldown);
 
         private ParticleSystem _dustVfx;
         private ParticleSystem _boostVfx;
@@ -117,7 +139,7 @@ namespace BikeRun
         private ParticleSystem _driftSparkVfx;
 
         public bool IsHoldingInput => _isHoldingInput;
-        public bool IsActivelyDriving => _isHoldingInput || _hudButtonTapGraceTimer > 0f;
+        public bool IsActivelyDriving => controlsEnabled && (BikeRunSettings.AutoDriveEnabled || _isHoldingInput || _hudButtonTapGraceTimer > 0f);
         public bool IsBoosting => boostTimer > 0f || feverTimer > 0f || overclockTimer > 0f;
         public bool IsNitroOverdrive => (_isNitroOverdrive && boostTimer > 0f) || feverTimer > 0f || overclockTimer > 0f;
         public bool IsFeverActive => feverTimer > 0f || overclockTimer > 0f;
@@ -136,7 +158,9 @@ namespace BikeRun
                 return CountdownRev01 >= min01 && CountdownRev01 <= max01;
             }
         }
-        public bool CanManualNitro => controlsEnabled && nitroCharge >= 50f && !IsNitroOverdrive;
+        public bool CanManualNitro => controlsEnabled && (
+            (nitroCharge >= (BikeRunSettings.AutoDriveEnabled ? 30f : 50f) && !IsNitroOverdrive) ||
+            (IsNitroOverdrive && !_isShockwaveNitro && (nitroCharge >= 35f || (_canUpgradeNitroToShockwave && (Time.unscaledTime - _nitroLastTapTime) <= 0.85f))));
 
         public static void GetRocketStartZone(out float min01, out float max01)
         {
@@ -292,6 +316,18 @@ namespace BikeRun
             _isHoldingInput = false;
             _hudButtonTapGraceTimer = 0f;
             _crashWipeoutTimer = 0f;
+            _isNitroOverdrive = false;
+            _isShockwaveNitro = false;
+            _touchDriveLaneIndex = 0;
+            _isBrakeDriftButtonHeld = false;
+            _isCountdownRevButtonHeld = false;
+            _isDrifting = false;
+            _driftSlipVisualDeg = 0f;
+            _driftDurationAccum = 0f;
+            _meleeAttackCooldown = 0f;
+            _meleeLungeVisualTimer = 0f;
+            _touchSwipeArmed = false;
+            _touchSwipeFingerId = -1;
             if (_cachedRiderIk == null) _cachedRiderIk = GetComponent<BikeRunRiderIK>();
             if (_cachedRiderIk != null) _cachedRiderIk.ForceRemountImmediate();
             _isThumbDragging = false;
@@ -326,6 +362,8 @@ namespace BikeRun
             float rev = CountdownRev01;
             CountdownRev01 = 0f;
             countdownRevEnabled = false;
+            _isBrakeDriftButtonHeld = false;
+            _isCountdownRevButtonHeld = false;
 
             GetRocketStartZone(out float min01, out float max01);
             int igniterLv = BikeRunProgression.GetActiveModLevel(TacticalModType.LaunchIgniter);
@@ -358,21 +396,73 @@ namespace BikeRun
         {
             if (!controlsEnabled) return;
             nitroCharge = Mathf.Clamp(nitroCharge + amount, 0f, 100f);
-            // Never auto-fire Nitro when the player is NOT holding throttle!
-            if (nitroCharge >= 100f && !IsNitroOverdrive && IsActivelyDriving)
+            // In Manual 1-Thumb Mode, auto-fire full tank when actively holding; in Asphalt TouchDrive Mode, keep 100% stored so player can unleash Purple/Gold SHOCKWAVE NITRO on command!
+            if (!BikeRunSettings.AutoDriveEnabled && nitroCharge >= 100f && !IsNitroOverdrive && IsActivelyDriving)
             {
-                ActivateNitroOverdrive(1.0f);
+                ActivateNitroOverdrive(1.0f, shockwave: false);
             }
         }
 
         public bool TryActivateManualNitro()
         {
-            if (!CanManualNitro) return false;
-            // Brief 0.45s grace only for lifting 1 thumb to tap the HUD NITRO button (still stops rapidly if player doesn't resume holding!)
+            if (!controlsEnabled) return false;
+
+            bool doubleTapped = (Time.unscaledTime - _nitroLastTapTime) <= 0.65f;
+            _nitroLastTapTime = Time.unscaledTime;
+
+            // Asphalt 9 Shockwave Nitro: Full 95%+ tank, re-charged >=35% while in Nitro, OR double-tapping Nitro after >=55% charge unleashes Violet/Gold SHOCKWAVE!
+            if (!_isShockwaveNitro && (nitroCharge >= 95f || (IsNitroOverdrive && (nitroCharge >= 35f || (doubleTapped && _canUpgradeNitroToShockwave))) || (doubleTapped && nitroCharge >= 55f)))
+            {
+                _hudButtonTapGraceTimer = 0.45f;
+                _canUpgradeNitroToShockwave = false;
+                ActivateNitroOverdrive(1.0f, shockwave: true);
+                return true;
+            }
+
+            float minReq = BikeRunSettings.AutoDriveEnabled ? 30f : 50f;
+            if (nitroCharge < minReq || IsNitroOverdrive) return false;
+
             _hudButtonTapGraceTimer = 0.45f;
             float frac = Mathf.Clamp01(nitroCharge / 100f);
-            ActivateNitroOverdrive(frac);
+            _canUpgradeNitroToShockwave = nitroCharge >= 55f;
+            ActivateNitroOverdrive(frac, shockwave: false);
             return true;
+        }
+
+        public void SetBrakeDriftHeld(bool held)
+        {
+            _isBrakeDriftButtonHeld = held;
+            if (!controlsEnabled && countdownRevEnabled)
+                _isCountdownRevButtonHeld = held;
+        }
+
+        public void SetCountdownRevHeld(bool held)
+        {
+            _isCountdownRevButtonHeld = held;
+        }
+
+        public void SwitchTouchDriveLane(int delta)
+        {
+            if (!controlsEnabled) return;
+            int prev = _touchDriveLaneIndex;
+            _touchDriveLaneIndex = Mathf.Clamp(_touchDriveLaneIndex + (delta > 0 ? 1 : -1), -1, 1);
+            if (_touchDriveLaneIndex != prev)
+                _driftSideSign = delta > 0 ? 1f : -1f;
+
+            // Mid-air lane swipe immediately triggers a stylish Aero Tail-Whip stunt!
+            if (!isGrounded && _airTime > 0.05f)
+            {
+                _steerInput = delta > 0 ? 1f : -1f;
+            }
+        }
+
+        public void TriggerMeleeLungeVisual(float sideSign)
+        {
+            _meleeAttackCooldown = 1.45f;
+            _meleeLungeVisualTimer = 0.34f;
+            _meleeLungeSideSign = Mathf.Abs(sideSign) >= 0.05f ? Mathf.Sign(sideSign) : 1f;
+            Vector3 right = Vector3.Cross(Vector3.up, BikeFlatForward).normalized;
+            _worldVel += right * (_meleeLungeSideSign * 4.6f);
         }
 
         public void NotifyHudActionTapped()
@@ -380,20 +470,27 @@ namespace BikeRun
             _hudButtonTapGraceTimer = Mathf.Max(_hudButtonTapGraceTimer, 0.38f);
         }
 
-        private void ActivateNitroOverdrive(float chargeFraction)
+        private void ActivateNitroOverdrive(float chargeFraction, bool shockwave)
         {
             nitroCharge = 0f;
             _isNitroOverdrive = true;
-            float dur = BikeRunProgression.GetNitroDuration() * Mathf.Lerp(0.65f, 1.0f, chargeFraction);
-            float extra = BikeRunProgression.GetNitroBonusSpeed();
+            _isShockwaveNitro = shockwave;
+            _isDrifting = false;
+            float dur = BikeRunProgression.GetNitroDuration() * Mathf.Lerp(0.65f, 1.0f, chargeFraction) * (shockwave ? 1.18f : 1.0f);
+            float extra = BikeRunProgression.GetNitroBonusSpeed() + (shockwave ? 3.2f : 0f);
             boostTimer = Mathf.Max(boostTimer, dur);
             _boostExtraSpeed = extra;
             slowHazardTimer = 0f;
             cryoSlowTimer = 0f;
 
             Vector3 fwd = BikeFlatForward;
-            float target = Mathf.Min(currentSpeed + 3.8f, BikeRunProgression.GetMaxSpeed() + extra);
+            float target = Mathf.Min(currentSpeed + (shockwave ? 6.5f : 3.8f), BikeRunProgression.GetMaxSpeed() + extra);
             _worldVel = fwd * target;
+            if (shockwave)
+            {
+                shieldTimer = Mathf.Max(shieldTimer, 2.2f);
+                RegisterComboAction();
+            }
             OnNitroActivated?.Invoke();
         }
 
@@ -764,15 +861,127 @@ namespace BikeRun
 
             if (_hudButtonTapGraceTimer > 0f)
                 _hudButtonTapGraceTimer = Mathf.Max(0f, _hudButtonTapGraceTimer - dt);
+            if (_meleeAttackCooldown > 0f)
+                _meleeAttackCooldown = Mathf.Max(0f, _meleeAttackCooldown - dt);
+            if (_meleeLungeVisualTimer > 0f)
+                _meleeLungeVisualTimer = Mathf.Max(0f, _meleeLungeVisualTimer - dt);
 
             // Prevent latched mouse/keyboard state if the app/Editor window loses focus!
             if (!Application.isFocused)
             {
                 _isHoldingInput = false;
+                _isBrakeDriftButtonHeld = false;
                 _isThumbDragging = false;
                 _mouseDragging = false;
                 _activeTouchId = -1;
+                _touchSwipeArmed = false;
                 _steerInput = Mathf.Lerp(_steerInput, 0f, dt * 12f);
+                return;
+            }
+
+            // =========================================================================
+            // MODE A: ASPHALT TOUCHDRIVE AUTO-STEER & ACTION BUTTONS (Default Mode!)
+            // - Auto-cruise throttle + Auto-cornering along 3 Tactical Lanes (-1 Left, 0 Center, +1 Right)
+            // - Quick horizontal swipe anywhere on open screen (or < / > HUD Lane Buttons) switches lane!
+            // - Hold BRAKE/DRIFT button (or S / Down / Space) to kick tail out & rapidly charge Nitro!
+            // =========================================================================
+            if (BikeRunSettings.AutoDriveEnabled)
+            {
+                float swipeThreshPx = Mathf.Max(34f, Screen.width * 0.048f);
+                var tdTouch = Touchscreen.current;
+                if (tdTouch != null)
+                {
+                    bool anyTracked = false;
+                    foreach (var t in tdTouch.touches)
+                    {
+                        int tid = t.touchId.ReadValue();
+                        if (!t.press.isPressed) continue;
+                        if (_touchSwipeFingerId != tid && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(tid))
+                            continue;
+
+                        Vector2 pos = t.position.ReadValue();
+                        anyTracked = true;
+                        if (_touchSwipeFingerId != tid)
+                        {
+                            _touchSwipeFingerId = tid;
+                            _touchSwipeStartPos = pos;
+                            _touchSwipeArmed = true;
+                        }
+                        else if (_touchSwipeArmed)
+                        {
+                            float dx = pos.x - _touchSwipeStartPos.x;
+                            if (Mathf.Abs(dx) >= swipeThreshPx)
+                            {
+                                SwitchTouchDriveLane(dx > 0f ? 1 : -1);
+                                _touchSwipeStartPos = pos; // Allow chaining another swipe without lifting!
+                            }
+                        }
+                        break;
+                    }
+                    if (!anyTracked)
+                    {
+                        _touchSwipeFingerId = -1;
+                        _touchSwipeArmed = false;
+                    }
+                }
+
+                var tdMouse = Mouse.current;
+                if (tdMouse != null && _touchSwipeFingerId < 0)
+                {
+                    if (tdMouse.leftButton.wasPressedThisFrame)
+                    {
+                        bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                        if (!overUi)
+                        {
+                            _touchSwipeStartPos = tdMouse.position.ReadValue();
+                            _touchSwipeArmed = true;
+                        }
+                    }
+                    else if (tdMouse.leftButton.isPressed && _touchSwipeArmed)
+                    {
+                        Vector2 pos = tdMouse.position.ReadValue();
+                        float dx = pos.x - _touchSwipeStartPos.x;
+                        if (Mathf.Abs(dx) >= swipeThreshPx)
+                        {
+                            SwitchTouchDriveLane(dx > 0f ? 1 : -1);
+                            _touchSwipeStartPos = pos;
+                        }
+                    }
+                    else if (!tdMouse.leftButton.isPressed)
+                    {
+                        _touchSwipeArmed = false;
+                    }
+                }
+
+                bool kbDrift = false;
+                var tdKb = Keyboard.current;
+                if (tdKb != null)
+                {
+                    if (tdKb.aKey.wasPressedThisFrame || tdKb.leftArrowKey.wasPressedThisFrame)
+                        SwitchTouchDriveLane(-1);
+                    if (tdKb.dKey.wasPressedThisFrame || tdKb.rightArrowKey.wasPressedThisFrame)
+                        SwitchTouchDriveLane(1);
+                    if (tdKb.sKey.isPressed || tdKb.downArrowKey.isPressed || tdKb.spaceKey.isPressed)
+                        kbDrift = true;
+                    if (tdKb.leftShiftKey.wasPressedThisFrame || tdKb.nKey.wasPressedThisFrame || tdKb.wKey.wasPressedThisFrame)
+                        TryActivateManualNitro();
+                    if ((tdKb.eKey.wasPressedThisFrame || tdKb.fKey.wasPressedThisFrame) && BikeRunGameManager.Instance != null)
+                        BikeRunGameManager.Instance.TryTriggerAttackAction();
+                }
+
+                _isHoldingInput = true; // Auto-throttle active!
+                _isThumbDragging = false;
+                if (kbDrift && !_isBrakeDriftButtonHeld)
+                    _isDrifting = isGrounded && currentSpeed > 8.5f;
+
+                // Compute smooth Auto-Steer command toward the chosen Tactical Lane (-4.4m, 0m, +4.4m)!
+                float laneWidth = _track != null ? Mathf.Min(4.55f, (_track.HalfTrackWidth - 2.15f) * 0.76f) : 4.3f;
+                float targetLat = _touchDriveLaneIndex * laneWidth;
+                float latErr = targetLat - _lateralOffset;
+                float autoSteer = isGrounded
+                    ? Mathf.Clamp(latErr * 0.34f, -1f, 1f)
+                    : Mathf.MoveTowards(_steerInput, 0f, dt * 1.8f); // Decay mid-air whip input after jump stunt!
+                _steerInput = Mathf.Lerp(_steerInput, autoSteer, Mathf.Clamp01(dt * 11f));
                 return;
             }
 
@@ -862,6 +1071,7 @@ namespace BikeRun
 
         private bool ReadRawHoldForCountdown()
         {
+            if (_isCountdownRevButtonHeld || _isBrakeDriftButtonHeld) return true;
             var touch = Touchscreen.current;
             if (touch != null)
             {
@@ -914,7 +1124,11 @@ namespace BikeRun
             if (boostTimer > 0f)
             {
                 boostTimer -= dt;
-                if (boostTimer <= 0f) _isNitroOverdrive = false;
+                if (boostTimer <= 0f)
+                {
+                    _isNitroOverdrive = false;
+                    _isShockwaveNitro = false;
+                }
             }
             if (slowHazardTimer > 0f) slowHazardTimer -= dt;
             if (cryoSlowTimer > 0f) cryoSlowTimer = Mathf.Max(0f, cryoSlowTimer - dt);
@@ -970,34 +1184,87 @@ namespace BikeRun
             float horizSpeed = new Vector2(_worldVel.x, _worldVel.z).magnitude;
             float speed01 = Mathf.Clamp01(horizSpeed / Mathf.Max(1f, BikeRunProgression.GetMaxSpeed()));
 
-            // Calm, controllable Yaw steering + Aero Brakes Carving Upgrade + Smart Steering Edge Cushion
-            float brakeTurnBonus = BikeRunProgression.GetBrakeCarvingTurnBonus();
-            float turnRate = Mathf.Lerp(maxTurnRateLowSpeed + brakeTurnBonus * 0.6f, maxTurnRateHighSpeed + brakeTurnBonus, speed01)
-                             * BikeRunSettings.GetTurnRateMultiplier();
-            float moveScale = Mathf.Clamp01(horizSpeed / 2.5f);
-            float airScale = isGrounded ? 1.0f : 0.45f;
-            _headingYawDeg += _steerInput * turnRate * moveScale * airScale * dt;
-
-            float yawErrToRoad = Mathf.DeltaAngle(_headingYawDeg, roadYaw);
-            if (isGrounded && horizSpeed > 3f)
+            // Asphalt Brake-to-Drift State Evaluation:
+            bool kbDown = Keyboard.current != null && (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed);
+            bool wantDrift = (_isBrakeDriftButtonHeld || (BikeRunSettings.AutoDriveEnabled && kbDown))
+                             && isGrounded && horizSpeed > 7.5f && !_isShockwaveNitro;
+            if (wantDrift)
             {
-                float assistWeight = Mathf.Lerp(roadFlowAssist, 0.06f, Mathf.Abs(_steerInput));
-                _headingYawDeg += yawErrToRoad * assistWeight * 2.8f * dt;
+                if (!_isDrifting)
+                {
+                    _isDrifting = true;
+                    _driftDurationAccum = 0f;
+                    // Pick natural drift slip side from road curve apex, lane offset, or steering!
+                    if (Mathf.Abs(_nearestSample.Curvature) > 0.0025f)
+                        _driftSideSign = Mathf.Sign(_nearestSample.Curvature);
+                    else if (Mathf.Abs(_steerInput) > 0.12f)
+                        _driftSideSign = Mathf.Sign(_steerInput);
+                    else if (_touchDriveLaneIndex != 0)
+                        _driftSideSign = _touchDriveLaneIndex;
+                }
+                _driftDurationAccum += dt;
+                // Aero Brakes part upgrade directly boosts Drift Nitro Charge Rate (+32..+48 Nitro/sec)!
+                float brakeBonus = 1f + BikeRunProgression.BrakesLevel * 0.045f;
+                AddNitro(34f * brakeBonus * dt);
+            }
+            else if (_isDrifting)
+            {
+                // Release Drift -> Asphalt Micro-Drift Exit Surge if held >= 0.45s!
+                _isDrifting = false;
+                if (_driftDurationAccum >= 0.45f && isGrounded)
+                {
+                    RegisterComboAction();
+                    raceBonusPoints += 60;
+                    AddNitro(8f);
+                    TriggerBoostPad(0.75f, 3.6f);
+                }
+                _driftDurationAccum = 0f;
             }
 
-            float safeHalfW = _track.HalfTrackWidth - 1.45f;
-            float absLat = Mathf.Abs(_lateralOffset);
-            float softZoneStart = safeHalfW * 0.68f;
-            if (absLat > softZoneStart)
-            {
-                float edgeT = Mathf.Clamp01((absLat - softZoneStart) / Mathf.Max(0.5f, safeHalfW - softZoneStart));
-                float latSign = Mathf.Sign(_lateralOffset);
-                float targetSafeYaw = roadYaw - latSign * (edgeT * 10f);
-                _headingYawDeg += Mathf.DeltaAngle(_headingYawDeg, targetSafeYaw) * (edgeT * 6.5f) * dt;
-            }
+            float targetSlipVis = _isDrifting ? (_driftSideSign * 26f) : (_meleeLungeVisualTimer > 0f ? (_meleeLungeSideSign * 16f) : 0f);
+            _driftSlipVisualDeg = Mathf.Lerp(_driftSlipVisualDeg, targetSlipVis, dt * 11.5f);
 
-            float clampedDiff = Mathf.Clamp(Mathf.DeltaAngle(roadYaw, _headingYawDeg), -46f, 46f);
-            _headingYawDeg = roadYaw + clampedDiff;
+            if (BikeRunSettings.AutoDriveEnabled)
+            {
+                // Precision Asphalt TouchDrive Auto-Steer: follows curved road 100% automatically while gliding crisply between Left / Center / Right lanes!
+                float laneSpan = Mathf.Min(4.55f, (_track.HalfTrackWidth - 2.15f) * 0.76f);
+                float desiredLat = _touchDriveLaneIndex * laneSpan;
+                float latDelta = desiredLat - _lateralOffset;
+                float laneConvergeYaw = Mathf.Clamp(latDelta * 6.8f * BikeRunSettings.GetTurnRateMultiplier(), -28f, 28f);
+                float targetAutoYaw = roadYaw + (isGrounded ? laneConvergeYaw : 0f);
+                _headingYawDeg = Mathf.LerpAngle(_headingYawDeg, targetAutoYaw, dt * (isGrounded ? 12.5f : 5.5f));
+            }
+            else
+            {
+                // Calm, controllable Manual 1-Thumb Yaw steering + Aero Brakes Carving Upgrade + Smart Steering Edge Cushion
+                float brakeTurnBonus = BikeRunProgression.GetBrakeCarvingTurnBonus();
+                float turnRate = Mathf.Lerp(maxTurnRateLowSpeed + brakeTurnBonus * 0.6f, maxTurnRateHighSpeed + brakeTurnBonus, speed01)
+                                 * BikeRunSettings.GetTurnRateMultiplier();
+                float moveScale = Mathf.Clamp01(horizSpeed / 2.5f);
+                float airScale = isGrounded ? 1.0f : 0.45f;
+                _headingYawDeg += _steerInput * turnRate * moveScale * airScale * dt;
+
+                float yawErrToRoad = Mathf.DeltaAngle(_headingYawDeg, roadYaw);
+                if (isGrounded && horizSpeed > 3f)
+                {
+                    float assistWeight = Mathf.Lerp(roadFlowAssist, 0.06f, Mathf.Abs(_steerInput));
+                    _headingYawDeg += yawErrToRoad * assistWeight * 2.8f * dt;
+                }
+
+                float safeHalfW = _track.HalfTrackWidth - 1.45f;
+                float absLat = Mathf.Abs(_lateralOffset);
+                float softZoneStart = safeHalfW * 0.68f;
+                if (absLat > softZoneStart)
+                {
+                    float edgeT = Mathf.Clamp01((absLat - softZoneStart) / Mathf.Max(0.5f, safeHalfW - softZoneStart));
+                    float latSign = Mathf.Sign(_lateralOffset);
+                    float targetSafeYaw = roadYaw - latSign * (edgeT * 10f);
+                    _headingYawDeg += Mathf.DeltaAngle(_headingYawDeg, targetSafeYaw) * (edgeT * 6.5f) * dt;
+                }
+
+                float clampedDiff = Mathf.Clamp(Mathf.DeltaAngle(roadYaw, _headingYawDeg), -46f, 46f);
+                _headingYawDeg = roadYaw + clampedDiff;
+            }
 
             Vector3 fwd = BikeFlatForward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
@@ -1030,6 +1297,8 @@ namespace BikeRun
                 : 0;
             float sprintSpdBonus = sprintModLv > 0 ? (0.8f + sprintModLv * 0.4f) : 0f;
             float baseMax = BikeRunProgression.GetMaxSpeed() * effectiveTerrainSpeed * (IsCryoSlowed ? 0.66f : 1.0f);
+            if (_isDrifting)
+                baseMax *= 0.84f; // Controlled cornering drift trim while rapidly charging Nitro!
             float maxSpeed = baseMax + draftBonus + feverBonus + sprintSpdBonus + (boostTimer > 0f ? _boostExtraSpeed : 0f);
             float accel = BikeRunProgression.GetAcceleration() * (IsBoosting ? 1.55f : (isDrafting ? 1.28f : 1f));
             float slopeGravity = -Mathf.Sin(_nearestSample.SlopePitchDeg * Mathf.Deg2Rad) * 5.2f;
@@ -1038,11 +1307,11 @@ namespace BikeRun
             {
                 if (IsActivelyDriving)
                 {
-                    // Auto-ignite full 100% Nitro tank as soon as player holds throttle again
-                    if (nitroCharge >= 100f && !IsNitroOverdrive)
-                        ActivateNitroOverdrive(1.0f);
+                    if (!BikeRunSettings.AutoDriveEnabled && nitroCharge >= 100f && !IsNitroOverdrive)
+                        ActivateNitroOverdrive(1.0f, shockwave: false);
 
-                    fwdSpeed = Mathf.MoveTowards(fwdSpeed, maxSpeed, (accel + Mathf.Max(0f, slopeGravity)) * dt);
+                    float rate = (_isDrifting && fwdSpeed > maxSpeed) ? 14.5f : (accel + Mathf.Max(0f, slopeGravity));
+                    fwdSpeed = Mathf.MoveTowards(fwdSpeed, maxSpeed, rate * dt);
                 }
                 else
                 {
@@ -1079,10 +1348,12 @@ namespace BikeRun
 
             currentSpeed = new Vector2(_worldVel.x, _worldVel.z).magnitude;
 
-            float targetLean = isGrounded
-                ? Mathf.Clamp(-_steerInput * maxLeanAngleDeg * (0.35f + 0.65f * speed01), -maxLeanAngleDeg, maxLeanAngleDeg)
-                : Mathf.Clamp(-_steerInput * 18f, -18f, 18f);
-            _currentLeanDeg = Mathf.Lerp(_currentLeanDeg, targetLean, dt * 8.5f);
+            float targetLean = _isDrifting
+                ? (-_driftSideSign * (maxLeanAngleDeg * 0.94f))
+                : (isGrounded
+                    ? Mathf.Clamp((-_steerInput * maxLeanAngleDeg - _nearestSample.Curvature * 260f) * (0.35f + 0.65f * speed01), -maxLeanAngleDeg, maxLeanAngleDeg)
+                    : Mathf.Clamp(-_steerInput * 18f, -18f, 18f));
+            _currentLeanDeg = Mathf.Lerp(_currentLeanDeg, targetLean, dt * 9.5f);
 
             float springForce = -_suspensionBounce * 110f - _suspensionBounceVel * 14f;
             _suspensionBounceVel += springForce * dt;
@@ -1212,7 +1483,7 @@ namespace BikeRun
             float crashDrop = _crashWipeoutTimer > 0f ? (Mathf.Clamp01(Mathf.Abs(_currentLeanDeg) / 76f) * 0.42f) : 0f;
             transform.position = _worldPos - Vector3.up * crashDrop;
             float bankVisual = isGrounded ? _nearestSample.BankAngleDeg * 0.65f : 0f;
-            Quaternion yawRot = Quaternion.Euler(0f, _headingYawDeg + _airWhipDeg, 0f);
+            Quaternion yawRot = Quaternion.Euler(0f, _headingYawDeg + _airWhipDeg + _driftSlipVisualDeg, 0f);
             Quaternion localRot = Quaternion.Euler(_slopePitchDeg + _airPitchOffsetDeg, 0f, _currentLeanDeg + bankVisual - _airWhipDeg * 0.35f);
             transform.rotation = yawRot * localRot;
         }
@@ -1225,11 +1496,14 @@ namespace BikeRun
 
             if (_pedalier != null && controlsEnabled && currentSpeed > 0.1f)
             {
-                float crankSpeed = (_isHoldingInput && isGrounded) ? (210f + currentSpeed * 18f) : (currentSpeed * 6f);
+                float crankSpeed = (IsActivelyDriving && isGrounded && !_isDrifting) ? (210f + currentSpeed * 18f) : (currentSpeed * 6f);
                 _pedalier.Rotate(Vector3.left, crankSpeed * dt, Space.Self);
             }
 
-            float desiredSteerVis = Mathf.Clamp(_steerInput * 24f, -24f, 24f);
+            // Counter-steer handlebars realistically into the drift!
+            float desiredSteerVis = _isDrifting
+                ? (-_driftSideSign * 22f)
+                : Mathf.Clamp(_steerInput * 24f, -24f, 24f);
             _currentSteerVisualDeg = Mathf.Lerp(_currentSteerVisualDeg, desiredSteerVis, dt * 11f);
             if (_handlePivot != null)
             {
@@ -1237,7 +1511,7 @@ namespace BikeRun
                 _handlePivot.localEulerAngles = new Vector3(e.x, _currentSteerVisualDeg, e.z);
             }
 
-            bool emitTrail = controlsEnabled && (IsBoosting || isDrafting || Mathf.Abs(_currentLeanDeg) > 17f);
+            bool emitTrail = controlsEnabled && (IsBoosting || _isDrifting || isDrafting || Mathf.Abs(_currentLeanDeg) > 17f);
             SetTrails(emitTrail);
 
             if (_dustVfx != null)
@@ -1261,16 +1535,18 @@ namespace BikeRun
                 if (IsBoosting)
                 {
                     var bm = _boostVfx.main;
-                    bm.startColor = IsFeverActive
-                        ? new Color(1.0f, 0.82f, 0.16f, 1f) * 2.2f
-                        : new Color(0.14f, 0.92f, 1.0f, 1f) * 2.2f;
+                    bm.startColor = IsShockwaveNitro
+                        ? new Color(0.86f, 0.24f, 1.0f, 1f) * 2.5f
+                        : (IsFeverActive
+                            ? new Color(1.0f, 0.82f, 0.16f, 1f) * 2.2f
+                            : new Color(0.14f, 0.92f, 1.0f, 1f) * 2.2f);
                 }
             }
 
             if (_driftSparkVfx != null)
             {
                 var em = _driftSparkVfx.emission;
-                em.enabled = controlsEnabled && isGrounded && currentSpeed > 13f && Mathf.Abs(_currentLeanDeg) > 16.5f;
+                em.enabled = controlsEnabled && isGrounded && (_isDrifting || (currentSpeed > 13f && Mathf.Abs(_currentLeanDeg) > 16.5f));
             }
 
             if (_draftVfx != null)

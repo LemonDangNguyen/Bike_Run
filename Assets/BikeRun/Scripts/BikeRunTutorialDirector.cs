@@ -341,24 +341,41 @@ namespace BikeRun
 
             if (!IsDone(KeyOneThumbSteer) && gm.RaceTimer >= 0.25f)
             {
+                bool autoMode = BikeRunSettings.AutoDriveEnabled;
                 if (_activeKey != KeyOneThumbSteer && !HasActivePrompt)
                 {
-                    TriggerFingerTutorial(
-                        KeyOneThumbSteer,
-                        "ĐIỀU KHIỂN 1 NGÓN TAY",
-                        "ONE-THUMB ARCADE STEERING",
-                        "GIỮ NGÓN TAY để đạp ga tăng tốc • TRƯỢT QUA LẠI TRÁI / PHẢI để ôm cua, núp gió & ép vai húc đối thủ!",
-                        "HOLD DOWN to accelerate • SLIDE LEFT / RIGHT to carve turns, slipstream draft & shoulder-slam rivals!",
-                        "<<  GIỮ GA & TRƯỢT LÁI  >>", "<<  HOLD & SLIDE TO STEER  >>",
-                        TutorialHighlightTarget.ThumbZoneCenter,
-                        TutorialFingerGesture.HoldAndSlideSteer,
-                        7.0f);
+                    if (autoMode)
+                    {
+                        TriggerFingerTutorial(
+                            KeyOneThumbSteer,
+                            "TỰ LÁI ASPHALT • VUỐT ĐỔI 3 LÀN & DRIFT!",
+                            "ASPHALT TOUCHDRIVE • SWIPE LANES & DRIFT!",
+                            "Xe TỰ ĐỘNG TĂNG TỐC & ÔM CUA! VUỐT TRÁI/PHẢI (hoặc bấm < >) để đổi làn • Giữ [PHANH DRIFT] để sạc Nitro • Bấm [ATK] đạp ngã đối thủ!",
+                            "Bike AUTO-ACCELERATES & CARVES! SWIPE LEFT/RIGHT (or tap < >) to switch lanes • Hold [DRIFT] to charge Nitro • Tap [ATK] to slam rivals!",
+                            "<<  VUỐT TRÁI / PHẢI ĐỔI LÀN  >>", "<<  SWIPE LEFT / RIGHT FOR LANES  >>",
+                            TutorialHighlightTarget.ThumbZoneCenter,
+                            TutorialFingerGesture.FlickSwipeAirWhip,
+                            7.0f);
+                    }
+                    else
+                    {
+                        TriggerFingerTutorial(
+                            KeyOneThumbSteer,
+                            "ĐIỀU KHIỂN 1 NGÓN TAY",
+                            "ONE-THUMB ARCADE STEERING",
+                            "GIỮ NGÓN TAY để đạp ga tăng tốc • TRƯỢT QUA LẠI TRÁI / PHẢI để ôm cua, núp gió & ép vai húc đối thủ!",
+                            "HOLD DOWN to accelerate • SLIDE LEFT / RIGHT to carve turns, slipstream draft & shoulder-slam rivals!",
+                            "<<  GIỮ GA & TRƯỢT LÁI  >>", "<<  HOLD & SLIDE TO STEER  >>",
+                            TutorialHighlightTarget.ThumbZoneCenter,
+                            TutorialFingerGesture.HoldAndSlideSteer,
+                            7.0f);
+                    }
                 }
 
-                if (bike.IsHoldingInput && Mathf.Abs(bike.SteerInput) > 0.16f)
+                if ((autoMode && (bike.TouchDriveLaneIndex != 0 || bike.IsDrifting)) || (!autoMode && bike.IsHoldingInput && Mathf.Abs(bike.SteerInput) > 0.16f))
                 {
                     _steerLearnAccum += unscaledDt;
-                    if (_steerLearnAccum >= 0.45f)
+                    if (_steerLearnAccum >= (autoMode ? 0.15f : 0.45f))
                         MarkDone(KeyOneThumbSteer);
                 }
                 else if (gm.RaceTimer > 7.2f)
@@ -420,10 +437,10 @@ namespace BikeRun
             {
                 TriggerFingerTutorial(
                     KeyManualNitro,
-                    "KÍCH HOẠT TUA-BIN NITRO!",
-                    "IGNITE NITRO OVERDRIVE!",
-                    "Bình Nitro đã sẵn sàng! Chạm theo ngón tay vào nút [NITRO!] để bứt tốc phản lực!",
-                    "Nitro tank ready! Tap the [NITRO!] turbine button to unleash overdrive jet speed!",
+                    "BÙNG NỔ NITRO & SÓNG XUNG KÍCH!",
+                    "NITRO & SHOCKWAVE OVERDRIVE!",
+                    "Bấm [NITRO!] để tăng tốc phản lực • Khi đầy bình hoặc NHẤP ĐÚP 2 LẦN để nổ SÓNG XUNG KÍCH TÍM đánh văng đối thủ!",
+                    "Tap [NITRO!] for jet overdrive • At full tank or DOUBLE-TAP to unleash VIOLET SHOCKWAVE NITRO!",
                     "BẤM NITRO!", "FIRE NITRO!",
                     TutorialHighlightTarget.HudNitroButton,
                     TutorialFingerGesture.TapButton,
@@ -452,29 +469,29 @@ namespace BikeRun
                     return vi
                         ? new HandbookSlideData
                         {
-                            HeaderTitle = "1/4 • ĐIỀU KHIỂN & KỸ NĂNG ĐUA XE",
-                            SubHeader   = "Làm chủ 4 kỹ năng cốt lõi để bỏ xa đối thủ ngay từ vạch xuất phát:",
-                            Bullet1Title = "1. ĐỀ-PA ROCKET START (ĐẾM NGƯỢC 3..2..1)",
-                            Bullet1Body  = "Ấn giữ màn hình để kim RPM nằm trong VÙNG XANH đúng lúc xuất phát -> Phóng vọt +45% Nitro.",
-                            Bullet2Title = "2. LÁI 1 NGÓN: GIỮ ĐỂ GA • TRƯỢT ĐỂ CUA",
-                            Bullet2Body  = "Giữ ngón tay bất kỳ đâu để tăng tốc; trượt nhẹ trái/phải để ôm cua mượt mà hoặc lách sát cột.",
-                            Bullet3Title = "3. NÚP GIÓ (SLIPSTREAM) & ĐẨY VAI (TAKEDOWN)",
-                            Bullet3Body  = "Chạy sát phía sau đối thủ để hút gió sạc Nitro cực nhanh, sau đó đánh lái ép ngang hoặc bật Nitro húc văng đối thủ!",
-                            Bullet4Title = "4. LẠNG ĐUÔI AERO WHIP TRÊN KHÔNG",
-                            Bullet4Body  = "Khi bay qua dốc phóng, vuốt ngang trái/phải trên không để quẫy đuôi xe cộng điểm kỹ năng & bơm đầy Nitro."
+                            HeaderTitle = "1/4 • TỰ LÁI ASPHALT, DRIFT, ATK & NITRO",
+                            SubHeader   = "Mặc định chế độ TỰ LÁI ASPHALT siêu dễ làm chủ (có thể đổi Lái Thủ Công trong Cài Đặt):",
+                            Bullet1Title = "1. TỰ LÁI ÔM CUA & ĐỔI 3 LÀN (VUỐT HOẶC < >)",
+                            Bullet1Body  = "Xe tự động ga & bám cua. Vuốt ngang bất kỳ đâu hoặc bấm nút < / > để lách 3 làn ăn Xu, Vũ khí & né cột!",
+                            Bullet2Title = "2. NÚT PHANH DRIFT (GÓC DƯỚI TRÁI)",
+                            Bullet2Body  = "Ấn giữ nút PHANH DRIFT để văng đuôi xe tóe lửa ôm cua gắt, sạc đầy bình Nitro cực nhanh & bứt tốc khi nhả phanh!",
+                            Bullet3Title = "3. NÚT TẤN CÔNG ATK & VŨ KHÍ (BÊN PHẢI)",
+                            Bullet3Body  = "Khi áp sát địch, nút ATK sáng đỏ [ĐẠP HẠ!] để đạp văng đối thủ hoặc gạt đòn ném; khi nhặt Vũ khí sẽ ném Búa / Bom Băng / EMP!",
+                            Bullet4Title = "4. NITRO 2 TẦNG & SHOCKWAVE XUNG KÍCH TÍM",
+                            Bullet4Body  = "Bấm 1 lần để đốt Nitro xanh; sạc đầy 95%+ hoặc NHẤP ĐÚP 2 LẦN để nổ SHOCKWAVE TÍM bật Khiên & hất văng địch xung quanh!"
                         }
                         : new HandbookSlideData
                         {
-                            HeaderTitle = "1/4 • CONTROLS & PRO RACING SKILLS",
-                            SubHeader   = "Master 4 core arcade techniques to dominate the peloton from the start line:",
-                            Bullet1Title = "1. ROCKET-START LAUNCH (3..2..1 COUNTDOWN)",
-                            Bullet1Body  = "Hold anywhere on screen to keep the RPM needle inside the GREEN ZONE at GO! for an instant +45% Nitro burst.",
-                            Bullet2Title = "2. ONE-THUMB CONTROL: HOLD GAS • SLIDE STEER",
-                            Bullet2Body  = "Hold your thumb down to accelerate; slide smoothly left/right to carve corners and thread near-misses.",
-                            Bullet3Title = "3. SLIPSTREAM DRAFTING & SHOULDER TAKEDOWNS",
-                            Bullet3Body  = "Tuck behind rivals to draft and charge Nitro rapidly, then swerve into them or ignite Nitro to wreck them!",
-                            Bullet4Title = "4. MID-AIR AERO WHIP STUNTS",
-                            Bullet4Body  = "While flying off jump ramps, swipe left/right in mid-air to whip your tail for bonus style points & Nitro."
+                            HeaderTitle = "1/4 • ASPHALT TOUCHDRIVE, DRIFT, ATK & NITRO",
+                            SubHeader   = "Effortless Asphalt TouchDrive controls by default (Manual 1-Thumb toggle available in Settings):",
+                            Bullet1Title = "1. AUTO-CRUISE & 3-LANE SWITCHING (SWIPE OR < >)",
+                            Bullet1Body  = "Your bike auto-accelerates and carves turns. Swipe left/right or tap < / > to switch lanes for loot & dodges!",
+                            Bullet2Title = "2. HOLD BRAKE / DRIFT PEDAL (BOTTOM LEFT)",
+                            Bullet2Body  = "Hold BRAKE DRIFT to kick the tail out with sparks, rapidly charge Nitro, and pop a drift-exit speed surge!",
+                            Bullet3Title = "3. DUAL ATK SLAM & WEAPON TRIGGER (RIGHT)",
+                            Bullet3Body  = "Tap ATK next to a rival when it glows red [SLAM!] for a melee takedown or projectile parry, or fire held Tactical Weapons!",
+                            Bullet4Title = "4. 2-STAGE NITRO & VIOLET SHOCKWAVE",
+                            Bullet4Body  = "Single-tap for Cyan Nitro; fill to 95%+ or DOUBLE-TAP Nitro to unleash VIOLET SHOCKWAVE with shield & knockback!"
                         };
                 case 1:
                     return vi

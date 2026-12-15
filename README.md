@@ -24,9 +24,9 @@
   - `Elimination / Knockout` (**Đua Loại Trừ sinh tồn KHÔNG VẠCH ĐÍCH** trên đường đua dài `2,550m+`, cứ hết đếm ngược loại người cuối cùng cho đến khi còn **1 người sống sót cuối cùng**)
   - `Turbo Blitz` (Đua tính giờ xuyên Cổng Turbo & Vòng Bay cộng giây)
   - `Boss Duel` (Đấu Trùm cuối chương có 3 Giáp HP, rải Mìn điện & ném vũ khí)
-- **Điều Khiển 1 Ngón Chuẩn Arcade (`PlayFlix One-Thumb`) & Vật Lý Tai Nạn Ragdoll:**
-  - **Chạm giữ màn hình** để đạp/ga tăng tốc (thả tay ra xe tự hãm phanh dừng hẳn `< 0.85s`, không tự trôi về đích).
-  - **Trượt ngang trái/phải** để ôm cua trên đường cong Spline 3D, núp gió (`Slipstream`), đẩy vai (`Takedown`) và quẫy đuôi trên không (`Aero Whip`).
+- **Cơ Chế Lái `Asphalt TouchDrive Remix` (Mặc Định) + Tùy Chọn `Lái Thủ Công` & Vật Lý Ragdoll:**
+  - **Tự Lái Asphalt (`TouchDrive`, mặc định BẬT):** Xe tự động ga và bám cua mượt không lo văng khỏi đường; vuốt ngang hoặc bấm **`< / >`** để chuyển 3 làn chiến thuật; giữ nút **`PHANH DRIFT`** (trái) để văng đuôi tóe lửa sạc nhanh bình Nitro; bấm nút **`ATK`** (phải trên) để đạp ngã đối thủ tầm gần / gạt đạn hoặc ném Vũ khí; bấm **`NITRO`** (nhấp đúp hoặc đầy bình nổ **`SHOCKWAVE`** tím bật Khiên + hất văng đối thủ!).
+  - **Chế độ Lái Thủ Công (bật/tắt trong `Cài Đặt`):** Chạm giữ màn hình để ga (thả tay xe tự phanh dừng hẳn `< 0.85s`) và trượt ngang để tự bẻ lái.
   - **Vật lý ngã xe văng người (`TriggerCrashEjection`):** Khi đâm rào chắn, cột trụ hoặc trúng Búa chiến/Mìn (mà không có Khiên/Nitro), xe đổ rạp `76°` trượt ma sát trên mặt đường, còn nhân vật bị hất bay qua ghi-đông, lộn nhào ragdoll đập nảy trên mặt nhựa đường rồi mới leo lại lên xe (áp dụng cho cả Người chơi lẫn 7 AI Rivals).
 - **Chiến Đấu Vũ Khí 3D 2 Chiều & Hào Quang HDR Bloom:**
   - 7 Item phát sáng HDR & cột Hologram phân màu trên đường đua: `Magnet`, `Shield`, `Turbo Jerrycan`, `Crash Hammer` (ném búa hạ ngã), `Cryo Slow Bomb` (ném bom đóng băng diện rộng), `EMP Shockwave` (phá đạn & choáng), `24K Golden Overclock`.

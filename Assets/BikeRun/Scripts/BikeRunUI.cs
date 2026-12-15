@@ -269,6 +269,8 @@ namespace BikeRun
         private readonly bool[] _hudRivalAlive = new bool[7];
 
         // Real 240-deg Radial Tachometer Speedometer & 360-deg NOS Turbine Ring
+        private RectTransform _speedoDialRect;
+        private RectTransform _terrainTagRect;
         private Image _speedArcFillImg;
         private Text _hudSpeedNumText;
         private Text _hudSpeedUnitText;
@@ -281,8 +283,23 @@ namespace BikeRun
         private Text _nitroFireText;
         private BikeRunButtonJuice _nitroBtnJuice;
 
-        // Active Tactical Combat Weapon Slam Trigger on HUD!
+        // Asphalt TouchDrive Controls: Left Hold-to-Drift Pedal + Center 3-Lane Pips & < / > Lane Tap Triggers!
+        private GameObject _brakeDriftClusterGo;
+        private Image _brakeDriftRingFillImg;
+        private Image _brakeDriftBtnImg;
+        private Image _brakeDriftIconImg;
+        private Text _brakeDriftLabelTxt;
+        private GameObject _touchDriveLaneHudGo;
+        private Button _laneLeftBtn;
+        private Button _laneRightBtn;
+        private Image _laneLeftBtnImg;
+        private Image _laneRightBtnImg;
+        private Image[] _laneIndicatorPips = new Image[3];
+
+        // Active Tactical Combat Weapon & Melee Side-Slam ATK Trigger on HUD!
         private GameObject _tacticalWeaponGo;
+        private Button _tacticalWeaponBtn;
+        private BikeRunButtonJuice _tacticalWeaponJuice;
         private Image _tacticalWeaponBg;
         private Image _tacticalWeaponIcon;
         private Text _tacticalWeaponTxt;
@@ -1487,13 +1504,64 @@ namespace BikeRun
 
             _rocketStartGo.SetActive(false);
 
-            // --- BOTTOM COLUMN 1 (LEFT x = [30..254]): Tachometer y=[74..298], TerrainTag y=[18..60] (14px clear gap!) ---
+            // --- BOTTOM COLUMN 1 (LEFT): Asphalt Hold-to-Drift Pedal (AutoDrive ON) OR Classic Left Speedometer (Manual Mode) ---
+            _brakeDriftClusterGo = CreateRect("BrakeDriftCluster", _hudPanel.transform,
+                new Vector2(0, 0), new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(138, 138), new Vector2(216, 216));
+
+            var driftRingTrack = CreateSimpleImage("DriftRingTrack", _brakeDriftClusterGo.transform, _nitroRingTrack,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(216, 216));
+            driftRingTrack.raycastTarget = false;
+
+            _brakeDriftRingFillImg = CreateSimpleImage("DriftRingFill", _brakeDriftClusterGo.transform, _nitroRingFill,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(216, 216));
+            _brakeDriftRingFillImg.type = Image.Type.Filled;
+            _brakeDriftRingFillImg.fillMethod = Image.FillMethod.Radial360;
+            _brakeDriftRingFillImg.fillOrigin = (int)Image.Origin360.Top;
+            _brakeDriftRingFillImg.fillClockwise = true;
+            _brakeDriftRingFillImg.fillAmount = 1f;
+            _brakeDriftRingFillImg.color = new Color(1.0f, 0.72f, 0.14f, 0.42f);
+            _brakeDriftRingFillImg.raycastTarget = false;
+
+            var driftBtnImg = CreateSpriteImage("BrakeDriftHoldBtn", _brakeDriftClusterGo.transform, _rndYellow,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 170));
+            _brakeDriftBtnImg = driftBtnImg;
+            _brakeDriftIconImg = CreateIcon("DriftIc", driftBtnImg.transform, _icBrakes, new Vector2(0.5f, 1f), new Vector2(0, -54), new Vector2(64, 64));
+            _brakeDriftLabelTxt = CreateGameText("DriftTxt", driftBtnImg.transform, "PHANH\nDRIFT", 20, Color.white, TextAnchor.MiddleCenter);
+            _brakeDriftLabelTxt.rectTransform.anchorMin = new Vector2(0, 0);
+            _brakeDriftLabelTxt.rectTransform.anchorMax = new Vector2(1, 0);
+            _brakeDriftLabelTxt.rectTransform.pivot = new Vector2(0.5f, 0);
+            _brakeDriftLabelTxt.rectTransform.anchoredPosition = new Vector2(0, 16);
+            _brakeDriftLabelTxt.rectTransform.sizeDelta = new Vector2(-18, 48);
+
+            var driftTrigger = driftBtnImg.gameObject.AddComponent<EventTrigger>();
+            AddHoldEventTrigger(driftTrigger, EventTriggerType.PointerDown, () =>
+            {
+                if (_gm != null && _gm.PlayerBike != null)
+                {
+                    _gm.PlayerBike.SetBrakeDriftHeld(true);
+                    driftBtnImg.rectTransform.localScale = Vector3.one * 0.93f;
+                }
+            });
+            Action releaseDrift = () =>
+            {
+                if (_gm != null && _gm.PlayerBike != null)
+                    _gm.PlayerBike.SetBrakeDriftHeld(false);
+                if (driftBtnImg != null)
+                    driftBtnImg.rectTransform.localScale = Vector3.one;
+            };
+            AddHoldEventTrigger(driftTrigger, EventTriggerType.PointerUp, releaseDrift);
+            AddHoldEventTrigger(driftTrigger, EventTriggerType.PointerExit, releaseDrift);
+            AddHoldEventTrigger(driftTrigger, EventTriggerType.Cancel, releaseDrift);
+
+            // --- SPEEDOMETER & TERRAIN TAG (Centered in Asphalt TouchDrive Mode; Left-docked in Classic Manual Mode) ---
             var speedoDial = CreateSimpleImage("TachometerDialBg", _hudPanel.transform, _speedoDialBg,
-                new Vector2(0, 0), new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(142, 186), new Vector2(224, 224));
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 134), new Vector2(172, 172));
             speedoDial.raycastTarget = false;
+            _speedoDialRect = speedoDial.rectTransform;
 
             _speedArcFillImg = CreateSimpleImage("TachometerArcFill", speedoDial.transform, _speedoArcFill,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(224, 224));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            StretchRect(_speedArcFillImg.rectTransform, 0, 0, 0, 0);
             _speedArcFillImg.type = Image.Type.Filled;
             _speedArcFillImg.fillMethod = Image.FillMethod.Radial360;
             _speedArcFillImg.fillOrigin = (int)Image.Origin360.Bottom;
@@ -1503,27 +1571,55 @@ namespace BikeRun
             _speedArcFillImg.color = ColCyanNeon;
             _speedArcFillImg.raycastTarget = false;
 
-            _hudSpeedNumText = CreateGameText("SpdNum", speedoDial.transform, "0", 54, Color.white, TextAnchor.MiddleCenter);
+            _hudSpeedNumText = CreateGameText("SpdNum", speedoDial.transform, "0", 46, Color.white, TextAnchor.MiddleCenter);
             _hudSpeedNumText.rectTransform.anchorMin = new Vector2(0, 0.5f); _hudSpeedNumText.rectTransform.anchorMax = new Vector2(1, 0.5f);
-            _hudSpeedNumText.rectTransform.pivot = new Vector2(0.5f, 0.5f); _hudSpeedNumText.rectTransform.anchoredPosition = new Vector2(0, 14);
-            _hudSpeedNumText.rectTransform.sizeDelta = new Vector2(-24, 60);
+            _hudSpeedNumText.rectTransform.pivot = new Vector2(0.5f, 0.5f); _hudSpeedNumText.rectTransform.anchoredPosition = new Vector2(0, 11);
+            _hudSpeedNumText.rectTransform.sizeDelta = new Vector2(-20, 52);
 
-            _hudSpeedUnitText = CreateGameText("Kmh", speedoDial.transform, "KM/H", 18, ColCyanNeon, TextAnchor.MiddleCenter);
+            _hudSpeedUnitText = CreateGameText("Kmh", speedoDial.transform, "KM/H", 16, ColCyanNeon, TextAnchor.MiddleCenter);
             _hudSpeedUnitText.rectTransform.anchorMin = new Vector2(0, 0.5f); _hudSpeedUnitText.rectTransform.anchorMax = new Vector2(1, 0.5f);
-            _hudSpeedUnitText.rectTransform.pivot = new Vector2(0.5f, 0.5f); _hudSpeedUnitText.rectTransform.anchoredPosition = new Vector2(0, -34);
-            _hudSpeedUnitText.rectTransform.sizeDelta = new Vector2(-24, 26);
+            _hudSpeedUnitText.rectTransform.pivot = new Vector2(0.5f, 0.5f); _hudSpeedUnitText.rectTransform.anchoredPosition = new Vector2(0, -28);
+            _hudSpeedUnitText.rectTransform.sizeDelta = new Vector2(-20, 24);
 
             var terrainTag = CreateSlicedFrame("TerrainGripTag", _hudPanel.transform, _panelCarbonSteel,
-                new Vector2(0, 0), new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(142, 18), new Vector2(214, 42));
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(196, 36));
             terrainTag.raycastTarget = false;
-            _hudTerrainDot = CreateCircle("TDot", terrainTag.transform, ColEmerald, new Vector2(0, 0.5f), new Vector2(24, 0), 14);
+            _terrainTagRect = terrainTag.rectTransform;
+            _hudTerrainDot = CreateCircle("TDot", terrainTag.transform, ColEmerald, new Vector2(0, 0.5f), new Vector2(20, 0), 12);
             _hudTerrainDot.raycastTarget = false;
-            _hudTerrainText = CreateGameText("TTxt", terrainTag.transform, "NHỰA ĐƯỜNG", 17, Color.white, TextAnchor.MiddleLeft);
-            StretchRect(_hudTerrainText.rectTransform, 40, 10, 0, 0);
+            _hudTerrainText = CreateGameText("TTxt", terrainTag.transform, "NHỰA ĐƯỜNG", 15, Color.white, TextAnchor.MiddleLeft);
+            StretchRect(_hudTerrainText.rectTransform, 34, 8, 0, 0);
 
-            // --- BOTTOM COLUMN 3 (RIGHT x = [816..1052]): Nitro y=[24..252], Weapon y=[272..434], Draft y=[448..506] ---
+            // --- CENTER ASPHALT TOUCHDRIVE 3-LANE TACTICAL CONTROLS (< / > Quick Lane Buttons + 3 Lane Pips!) ---
+            _touchDriveLaneHudGo = CreateRect("TouchDriveLaneControls", _hudPanel.transform,
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(480, 246));
+
+            _laneLeftBtn = CreateSpriteButton("LaneLeftBtn", _touchDriveLaneHudGo.transform, _sqBlue, "", 22, Color.white,
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(-164, 128), new Vector2(104, 104),
+                () => { if (_gm != null && _gm.PlayerBike != null) _gm.PlayerBike.SwitchTouchDriveLane(-1); });
+            _laneLeftBtnImg = _laneLeftBtn.GetComponent<Image>();
+            CreateIcon("LcL", _laneLeftBtn.transform, _icLeft, new Vector2(0.5f, 0.5f), new Vector2(-2, 2), new Vector2(54, 54));
+
+            _laneRightBtn = CreateSpriteButton("LaneRightBtn", _touchDriveLaneHudGo.transform, _sqBlue, "", 22, Color.white,
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(164, 128), new Vector2(104, 104),
+                () => { if (_gm != null && _gm.PlayerBike != null) _gm.PlayerBike.SwitchTouchDriveLane(1); });
+            _laneRightBtnImg = _laneRightBtn.GetComponent<Image>();
+            CreateIcon("LcR", _laneRightBtn.transform, _icRight, new Vector2(0.5f, 0.5f), new Vector2(2, 2), new Vector2(54, 54));
+
+            var lanePipPill = CreateSlicedFrame("LanePipStrip", _touchDriveLaneHudGo.transform, _pillCurrencyDark,
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 232), new Vector2(124, 24));
+            lanePipPill.raycastTarget = false;
+            for (int lp = 0; lp < 3; lp++)
+            {
+                var pip = CreateSimpleImage($"LanePip_{lp}", lanePipPill.transform, _pipSlantSprite,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2((lp - 1) * 34f, 0f), new Vector2(26, 12));
+                pip.raycastTarget = false;
+                _laneIndicatorPips[lp] = pip;
+            }
+
+            // --- BOTTOM COLUMN 3 (RIGHT x = [816..1052]): Nitro y=[24..252], Always-On ATK y=[273..439], Draft y=[452..510] ---
             var draftBg = CreateSlicedFrame("DraftRibbon", _hudPanel.transform, _ribbonBlue,
-                new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-28, 448), new Vector2(236, 58));
+                new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-28, 452), new Vector2(236, 58));
             draftBg.raycastTarget = false;
             var draftTxt = CreateGameText("DraftTxt", draftBg.transform, "NÚP GIÓ!", 21, Color.white, TextAnchor.MiddleCenter);
             StretchRect(draftTxt.rectTransform, 14, 14, 2, 0);
@@ -1531,12 +1627,14 @@ namespace BikeRun
             _draftBadgeGo.SetActive(false);
 
             var weaponBtn = CreateSpriteButton("TacticalWeaponSlamBtn", _hudPanel.transform, _rndYellow, "", 22, Color.white,
-                new Vector2(1, 0), new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-138, 353), new Vector2(162, 162),
-                () => { if (_gm != null) _gm.TryFireHeldTacticalItem(); }, idlePulse: true);
+                new Vector2(1, 0), new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-138, 356), new Vector2(166, 166),
+                () => { if (_gm != null) _gm.TryTriggerAttackAction(); }, idlePulse: true);
             _tacticalWeaponGo = weaponBtn.gameObject;
+            _tacticalWeaponBtn = weaponBtn;
+            _tacticalWeaponJuice = weaponBtn.GetComponent<BikeRunButtonJuice>();
             _tacticalWeaponBg = weaponBtn.GetComponent<Image>();
-            _tacticalWeaponIcon = CreateIcon("WpnIc", weaponBtn.transform, _icEmp, new Vector2(0.5f, 1f), new Vector2(0, -54), new Vector2(64, 64));
-            _tacticalWeaponTxt = CreateGameText("WpnTxt", weaponBtn.transform, "NÉM BÚA!", 19, Color.white, TextAnchor.MiddleCenter);
+            _tacticalWeaponIcon = CreateIcon("WpnIc", weaponBtn.transform, _icSonic, new Vector2(0.5f, 1f), new Vector2(0, -54), new Vector2(64, 64));
+            _tacticalWeaponTxt = CreateGameText("WpnTxt", weaponBtn.transform, "TẤN CÔNG", 19, Color.white, TextAnchor.MiddleCenter);
             _tacticalWeaponTxt.rectTransform.anchorMin = new Vector2(0, 0); _tacticalWeaponTxt.rectTransform.anchorMax = new Vector2(1, 0);
             _tacticalWeaponTxt.rectTransform.pivot = new Vector2(0.5f, 0); _tacticalWeaponTxt.rectTransform.anchoredPosition = new Vector2(0, 20);
             _tacticalWeaponTxt.rectTransform.sizeDelta = new Vector2(-16, 32);
@@ -1565,14 +1663,14 @@ namespace BikeRun
             _nitroFireImg = _nitroFireBtn.GetComponent<Image>();
             _nitroBtnJuice = _nitroFireBtn.GetComponent<BikeRunButtonJuice>();
             _nitroCenterIcon = CreateIcon("NitroCan3D", _nitroFireBtn.transform, _icNitroCan, new Vector2(0.5f, 1f), new Vector2(0, -58), new Vector2(68, 68));
-            _nitroFireText = CreateGameText("NitroTxt", _nitroFireBtn.transform, "25%", 25, Color.white, TextAnchor.MiddleCenter);
+            _nitroFireText = CreateGameText("NitroTxt", _nitroFireBtn.transform, "25%", 24, Color.white, TextAnchor.MiddleCenter);
             _nitroFireText.rectTransform.anchorMin = new Vector2(0, 0); _nitroFireText.rectTransform.anchorMax = new Vector2(1, 0);
             _nitroFireText.rectTransform.pivot = new Vector2(0.5f, 0); _nitroFireText.rectTransform.anchoredPosition = new Vector2(0, 24);
             _nitroFireText.rectTransform.sizeDelta = new Vector2(-18, 36);
 
-            // --- BOTTOM COLUMN 2 (CENTER x = [282..798]): Threat Radar y=[176..242], Hint y=[254..322], SteerBar y=[352..380] ---
+            // --- BOTTOM COLUMN 2 (CENTER x = [282..798]): Threat Radar y=[252..314], Hint y=[324..390], SteerBar y=[408..434] ---
             _rearRadarBg = CreateSlicedFrame("RearThreatRibbon", _hudPanel.transform, _ribbonRed,
-                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 176), new Vector2(508, 66));
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 252), new Vector2(504, 62));
             _rearRadarBg.raycastTarget = false;
             _rearRadarText = CreateGameText("RearThreatTxt", _rearRadarBg.transform, "!! ĐỐI THỦ ÁP SÁT !!", 20, Color.white, TextAnchor.MiddleCenter);
             StretchRect(_rearRadarText.rectTransform, 16, 16, 2, 0);
@@ -1580,15 +1678,15 @@ namespace BikeRun
             _rearRadarGo.SetActive(false);
 
             var hintPill = CreateSlicedFrame("HintPlaque", _hudPanel.transform, _panelCarbonCyan,
-                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 254), new Vector2(516, 68));
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 324), new Vector2(520, 66));
             hintPill.raycastTarget = false;
             _hintGroup = hintPill.gameObject.AddComponent<CanvasGroup>();
             _hintGroup.blocksRaycasts = false;
-            _hintText = CreateGameText("HintTxt", hintPill.transform, "GIỮ ĐỂ TĂNG TỐC • TRƯỢT NGANG ĐỂ LÁI & NÉ ĐÒN!", 18, ColGold, TextAnchor.MiddleCenter);
+            _hintText = CreateGameText("HintTxt", hintPill.transform, "VUỐT TRÁI/PHẢI ĐỔI LÀN • GIỮ DRIFT SẠC NITRO • BẤM ATK & NITRO!", 17, ColGold, TextAnchor.MiddleCenter);
             StretchRect(_hintText.rectTransform, 16, 16, 2, 2);
 
             var steerTrack = CreateSlicedFrame("ThumbSteerBar", _hudPanel.transform, _pillCurrencyDark,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0, 366), new Vector2(348, 26));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0, 418), new Vector2(348, 26));
             steerTrack.raycastTarget = false;
             _thumbSteerRoot = steerTrack.gameObject;
             var knob = CreateSimpleImage("ThumbSteerKnob", steerTrack.transform, _rndYellow,
@@ -1965,10 +2063,10 @@ namespace BikeRun
                 out _setShakeSubTxt, out _setShakeBtnImg, out _setShakeBtnTxt,
                 ToggleCameraShakeSetting);
 
-            // Row 7 (y = -870): THANH DẪN HƯỚNG LÁI
-            BuildSettingsToggleRow(card.transform, -870f, _icChip, "THANH DẪN HƯỚNG LÁI",
+            // Row 7 (y = -870): CHẾ ĐỘ LÁI XE (TỰ LÁI ASPHALT <-> LÁI THỦ CÔNG!)
+            BuildSettingsToggleRow(card.transform, -870f, _icBrakes, "CHẾ ĐỘ LÁI XE",
                 out _setGuideSubTxt, out _setGuideBtnImg, out _setGuideBtnTxt,
-                ToggleSteerGuideSetting);
+                ToggleAutoDriveSetting);
 
             // --- CONTEXTUAL FOOTER A: LOBBY MODE (Replay Tutorial + Safe 2-Tap Reset + Save & Close) ---
             _settingsLobbyFooterGo = CreateFullRect("SettingsLobbyFooter", card.transform);
@@ -2168,10 +2266,14 @@ namespace BikeRun
             RefreshSettingsModal();
         }
 
-        private void ToggleSteerGuideSetting()
+        private void ToggleAutoDriveSetting()
         {
-            BikeRunSettings.ShowSteerGuideEnabled = !BikeRunSettings.ShowSteerGuideEnabled;
+            BikeRunSettings.AutoDriveEnabled = !BikeRunSettings.AutoDriveEnabled;
+            if (_gm != null && _gm.PlayerBike != null)
+                _gm.PlayerBike.SetBrakeDriftHeld(false);
             RefreshSettingsModal();
+            if (_hudPanel != null && _hudPanel.activeSelf)
+                UpdateRacingHud();
         }
 
         private void OnResetProgressClicked()
@@ -2284,14 +2386,14 @@ namespace BikeRun
                 : (shk ? "IMPACT CAMERA SHAKE & HIT-STOP" : "SMOOTH STEADY CAMERA (NO SHAKE)");
             _setShakeSubTxt.color = shk ? ColSteelText : ColGold;
 
-            // 7. Steer Guide Bar
-            bool gde = BikeRunSettings.ShowSteerGuideEnabled;
-            _setGuideBtnImg.sprite = gde ? _rectGreen : _rectGrey;
-            _setGuideBtnTxt.text = gde ? (vi ? "ĐANG BẬT" : "ON") : (vi ? "ĐANG TẮT" : "OFF");
+            // 7. Driving Control Mode (Asphalt TouchDrive Auto-Steer + Buttons <-> Manual 1-Thumb Hold & Drag)
+            bool autoDrv = BikeRunSettings.AutoDriveEnabled;
+            _setGuideBtnImg.sprite = autoDrv ? _rectGreen : _rectBlue;
+            _setGuideBtnTxt.text = autoDrv ? (vi ? "TỰ LÁI ASPHALT" : "TOUCHDRIVE") : (vi ? "LÁI THỦ CÔNG" : "MANUAL");
             _setGuideSubTxt.text = vi
-                ? (gde ? "HIỆN THANH KÉO NGÓN CÁI KHI ÔM CUA" : "ẨN THANH LÁI CHO MÀN HÌNH ĐUA GỌN GÀNG")
-                : (gde ? "SHOW THUMB STEER BAR WHILE DRAGGING" : "CLEAN MINIMAL HUD WITHOUT STEER BAR");
-            _setGuideSubTxt.color = gde ? ColSteelText : ColGold;
+                ? (autoDrv ? "TỰ GA & ÔM CUA • NÚT PHANH DRIFT, ATK & NITRO" : "GIỮ MÀN HÌNH TĂNG TỐC • KÉO NGÓN TAY ĐỂ CUA")
+                : (autoDrv ? "AUTO-GAS & AUTO-STEER • DRIFT, ATK & NITRO BUTTONS" : "HOLD SCREEN FOR GAS • DRAG THUMB TO STEER");
+            _setGuideSubTxt.color = autoDrv ? ColEmerald : ColCyanNeon;
 
             RefreshResetConfirmButton();
             RefreshMuteIcons();
@@ -3365,8 +3467,14 @@ namespace BikeRun
             _resultPanel.SetActive(false);
             _hudLevelLabel.text = _gm.CurrentLevelData.Title;
             bool showGuide = BikeRunSettings.ShowSteerGuideEnabled;
-            _hintTimer = showGuide ? 5.0f : 0f;
+            _hintTimer = showGuide ? 5.5f : 0f;
             _hintGroup.alpha = showGuide ? 1f : 0f;
+            if (_hintText != null)
+            {
+                _hintText.text = BikeRunSettings.AutoDriveEnabled
+                    ? BikeRunLocalization.Tr("VUỐT TRÁI/PHẢI ĐỔI LÀN • GIỮ DRIFT SẠC NITRO • BẤM ATK & NITRO!", "SWIPE OR < > TO SWITCH LANES • HOLD DRIFT • TAP ATK & NITRO!")
+                    : BikeRunLocalization.Tr("GIỮ ĐỂ TĂNG TỐC • TRƯỢT NGANG ĐỂ LÁI & NÉ ĐÒN!", "HOLD TO ACCELERATE • SLIDE LEFT/RIGHT TO STEER!");
+            }
             _calloutGroup.alpha = 0f;
             _finalSprintBannerGo.SetActive(false);
             _draftBadgeGo.SetActive(false);
@@ -3473,22 +3581,129 @@ namespace BikeRun
                     _rivalDots[i].anchoredPosition = new Vector2(barW * _hudRivalDots01[i], 0f);
             }
 
-            // 360-Degree Radial Ring NOS Turbine Slam Cluster!
+            // Dynamic Bottom HUD Layout Switcher (Asphalt TouchDrive Mode vs Classic Manual Mode — ZERO overlap!)
+            bool autoMode = BikeRunSettings.AutoDriveEnabled;
+            if (_brakeDriftClusterGo != null && _brakeDriftClusterGo.activeSelf != autoMode)
+                _brakeDriftClusterGo.SetActive(autoMode);
+            if (_touchDriveLaneHudGo != null)
+            {
+                bool showLanes = autoMode && _gm.State == BikeRunState.Racing;
+                if (_touchDriveLaneHudGo.activeSelf != showLanes)
+                    _touchDriveLaneHudGo.SetActive(showLanes);
+            }
+            if (_speedoDialRect != null && _terrainTagRect != null)
+            {
+                if (autoMode)
+                {
+                    _speedoDialRect.anchorMin = _speedoDialRect.anchorMax = new Vector2(0.5f, 0f);
+                    _speedoDialRect.anchoredPosition = new Vector2(0f, 134f);
+                    _speedoDialRect.sizeDelta = new Vector2(172f, 172f);
+                    _terrainTagRect.anchorMin = _terrainTagRect.anchorMax = new Vector2(0.5f, 0f);
+                    _terrainTagRect.anchoredPosition = new Vector2(0f, 12f);
+                    _terrainTagRect.sizeDelta = new Vector2(196f, 36f);
+                }
+                else
+                {
+                    _speedoDialRect.anchorMin = _speedoDialRect.anchorMax = new Vector2(0f, 0f);
+                    _speedoDialRect.anchoredPosition = new Vector2(142f, 186f);
+                    _speedoDialRect.sizeDelta = new Vector2(220f, 220f);
+                    _terrainTagRect.anchorMin = _terrainTagRect.anchorMax = new Vector2(0f, 0f);
+                    _terrainTagRect.anchoredPosition = new Vector2(142f, 18f);
+                    _terrainTagRect.sizeDelta = new Vector2(214f, 40f);
+                }
+            }
+
+            // Update Left Hold-to-Drift / Countdown Rev Button & 3-Lane Indicator Pips!
+            if (autoMode && _brakeDriftBtnImg != null)
+            {
+                if (_gm.State == BikeRunState.Countdown)
+                {
+                    bool sweet = bike.IsRevInSweetSpot;
+                    _brakeDriftBtnImg.sprite = sweet ? _rndGreen : _rndYellow;
+                    _brakeDriftIconImg.sprite = _icBolt;
+                    _brakeDriftLabelTxt.text = vi ? "GIỮ\nĐỀ-PA!" : "HOLD\nREV!";
+                    _brakeDriftRingFillImg.fillAmount = Mathf.Clamp01(bike.CountdownRev01);
+                    _brakeDriftRingFillImg.color = sweet ? ColEmerald : ColGold;
+                }
+                else if (bike.IsDrifting)
+                {
+                    _brakeDriftBtnImg.sprite = _rndRed;
+                    _brakeDriftIconImg.sprite = _icTires;
+                    _brakeDriftLabelTxt.text = vi ? "ĐANG DRIFT!\n+NITRO" : "DRIFTING!\n+NITRO";
+                    _brakeDriftRingFillImg.fillAmount = 1f;
+                    _brakeDriftRingFillImg.color = ColFlame;
+                }
+                else
+                {
+                    _brakeDriftBtnImg.sprite = _rndYellow;
+                    _brakeDriftIconImg.sprite = _icBrakes;
+                    _brakeDriftLabelTxt.text = vi ? "PHANH\nDRIFT" : "BRAKE\nDRIFT";
+                    _brakeDriftRingFillImg.fillAmount = 1f;
+                    _brakeDriftRingFillImg.color = new Color(1.0f, 0.78f, 0.18f, 0.38f);
+                }
+            }
+
+            if (autoMode && _touchDriveLaneHudGo != null && _touchDriveLaneHudGo.activeSelf)
+            {
+                int laneIdx = bike.TouchDriveLaneIndex; // -1, 0, +1
+                if (_laneLeftBtn != null)
+                {
+                    _laneLeftBtn.interactable = laneIdx > -1;
+                    _laneLeftBtnImg.sprite = laneIdx > -1 ? _sqBlue : _sqGrey;
+                }
+                if (_laneRightBtn != null)
+                {
+                    _laneRightBtn.interactable = laneIdx < 1;
+                    _laneRightBtnImg.sprite = laneIdx < 1 ? _sqBlue : _sqGrey;
+                }
+                for (int lp = 0; lp < 3; lp++)
+                {
+                    if (_laneIndicatorPips[lp] != null)
+                        _laneIndicatorPips[lp].color = (lp - 1 == laneIdx) ? ColCyanNeon : ColPipOff;
+                }
+            }
+
+            // 360-Degree Radial Ring NOS Turbine & Asphalt 2-Stage SHOCKWAVE Cluster!
+            Color shockwaveViolet = new Color(0.92f, 0.34f, 1.00f);
             float nitroNorm = bike.IsNitroOverdrive
                 ? Mathf.Clamp01(bike.boostTimer / Mathf.Max(0.5f, BikeRunProgression.GetNitroDuration()))
                 : bike.NitroNormalized;
             _nitroRadialFillImg.fillAmount = nitroNorm;
-            _nitroRadialFillImg.color = bike.IsNitroOverdrive ? ColFlame : (bike.CanManualNitro ? ColEmerald : ColCyanNeon);
+            bool shockReady = !bike.IsNitroOverdrive && bike.nitroCharge >= 95f;
+            _nitroRadialFillImg.color = bike.IsShockwaveNitro
+                ? shockwaveViolet
+                : (bike.IsNitroOverdrive ? ColFlame : (shockReady ? shockwaveViolet : (bike.CanManualNitro ? ColEmerald : ColCyanNeon)));
 
             bool canFire = bike.CanManualNitro;
             _nitroFireBtn.interactable = canFire;
             if (_nitroBtnJuice != null) _nitroBtnJuice.idlePulse = canFire || bike.IsNitroOverdrive;
 
-            if (bike.IsNitroOverdrive)
+            if (bike.IsShockwaveNitro)
             {
-                _nitroFireImg.sprite = _rndRed;
+                _nitroFireImg.sprite = _rndYellow;
                 _nitroCenterIcon.sprite = _icBolt;
-                _nitroFireText.text = vi ? "ĐANG ĐỐT!" : "ACTIVE!";
+                _nitroFireText.text = vi ? "XUNG KÍCH!" : "SHOCKWAVE!";
+            }
+            else if (bike.IsNitroOverdrive)
+            {
+                if (canFire)
+                {
+                    _nitroFireImg.sprite = _rndYellow;
+                    _nitroCenterIcon.sprite = _icBolt;
+                    _nitroFireText.text = vi ? "X2 XUNG KÍCH!" : "2X SHOCK!";
+                }
+                else
+                {
+                    _nitroFireImg.sprite = _rndRed;
+                    _nitroCenterIcon.sprite = _icBolt;
+                    _nitroFireText.text = vi ? "ĐANG ĐỐT!" : "ACTIVE!";
+                }
+            }
+            else if (shockReady && canFire)
+            {
+                _nitroFireImg.sprite = _rndYellow;
+                _nitroCenterIcon.sprite = _icBolt;
+                _nitroFireText.text = vi ? "XUNG KÍCH!" : "SHOCKWAVE!";
             }
             else if (canFire)
             {
@@ -3506,39 +3721,71 @@ namespace BikeRun
             if (_draftBadgeGo.activeSelf != bike.isDrafting)
                 _draftBadgeGo.SetActive(bike.isDrafting);
 
-            // Active Tactical Combat Weapon Trigger (EMP Shockwave / Crash Hammer Throw / Cryo Slow Bomb / 24K Overclock)!
+            // Always-Visible ATK Trigger during Racing (Fires Tactical Weapon if held, otherwise Melee Side-Slam / Parry)!
             if (_tacticalWeaponGo != null)
             {
-                bool hasWpn = _gm.State == BikeRunState.Racing && bike.HasHeldTacticalItem;
-                if (_tacticalWeaponGo.activeSelf != hasWpn)
-                    _tacticalWeaponGo.SetActive(hasWpn);
+                bool showAtk = _gm.State == BikeRunState.Racing;
+                if (_tacticalWeaponGo.activeSelf != showAtk)
+                    _tacticalWeaponGo.SetActive(showAtk);
 
-                if (hasWpn)
+                if (showAtk)
                 {
-                    BikeRunPowerupType wt = (BikeRunPowerupType)bike.heldTacticalItem;
-                    if (wt == BikeRunPowerupType.EmpShockwave)
+                    if (bike.HasHeldTacticalItem)
                     {
-                        _tacticalWeaponBg.sprite = _rndBlue;
-                        _tacticalWeaponIcon.sprite = _icEmp;
-                        _tacticalWeaponTxt.text = vi ? "SÉT EMP!" : "FIRE EMP!";
-                    }
-                    else if (wt == BikeRunPowerupType.CrashHammer)
-                    {
-                        _tacticalWeaponBg.sprite = _rndRed;
-                        _tacticalWeaponIcon.sprite = _icHammerThrow;
-                        _tacticalWeaponTxt.text = vi ? "NÉM BÚA!" : "HAMMER!";
-                    }
-                    else if (wt == BikeRunPowerupType.CryoSlowBomb)
-                    {
-                        _tacticalWeaponBg.sprite = _rndBlue;
-                        _tacticalWeaponIcon.sprite = _icCryoBomb;
-                        _tacticalWeaponTxt.text = vi ? "BOM BĂNG!" : "CRYO!";
+                        if (_tacticalWeaponBtn != null) _tacticalWeaponBtn.interactable = true;
+                        if (_tacticalWeaponJuice != null) _tacticalWeaponJuice.idlePulse = true;
+                        BikeRunPowerupType wt = (BikeRunPowerupType)bike.heldTacticalItem;
+                        if (wt == BikeRunPowerupType.EmpShockwave)
+                        {
+                            _tacticalWeaponBg.sprite = _rndBlue;
+                            _tacticalWeaponIcon.sprite = _icEmp;
+                            _tacticalWeaponTxt.text = vi ? "SÉT EMP!" : "FIRE EMP!";
+                        }
+                        else if (wt == BikeRunPowerupType.CrashHammer)
+                        {
+                            _tacticalWeaponBg.sprite = _rndRed;
+                            _tacticalWeaponIcon.sprite = _icHammerThrow;
+                            _tacticalWeaponTxt.text = vi ? "NÉM BÚA!" : "HAMMER!";
+                        }
+                        else if (wt == BikeRunPowerupType.CryoSlowBomb)
+                        {
+                            _tacticalWeaponBg.sprite = _rndBlue;
+                            _tacticalWeaponIcon.sprite = _icCryoBomb;
+                            _tacticalWeaponTxt.text = vi ? "BOM BĂNG!" : "CRYO!";
+                        }
+                        else
+                        {
+                            _tacticalWeaponBg.sprite = _rndYellow;
+                            _tacticalWeaponIcon.sprite = _icStarFull;
+                            _tacticalWeaponTxt.text = vi ? "HÓA 24K!" : "24K CORE!";
+                        }
                     }
                     else
                     {
-                        _tacticalWeaponBg.sprite = _rndYellow;
-                        _tacticalWeaponIcon.sprite = _icStarFull;
-                        _tacticalWeaponTxt.text = vi ? "HÓA 24K!" : "24K CORE!";
+                        float cd = bike.MeleeCooldownRemaining;
+                        bool cooling = cd > 0.05f;
+                        bool targetNear = !cooling && _gm.HasMeleeTargetInRange(out _);
+                        if (_tacticalWeaponBtn != null) _tacticalWeaponBtn.interactable = !cooling;
+                        if (_tacticalWeaponJuice != null) _tacticalWeaponJuice.idlePulse = targetNear;
+
+                        if (cooling)
+                        {
+                            _tacticalWeaponBg.sprite = _rndGrey;
+                            _tacticalWeaponIcon.sprite = _icSonic;
+                            _tacticalWeaponTxt.text = $"{cd:F1}s";
+                        }
+                        else if (targetNear)
+                        {
+                            _tacticalWeaponBg.sprite = _rndRed;
+                            _tacticalWeaponIcon.sprite = _icHammerThrow;
+                            _tacticalWeaponTxt.text = vi ? "ĐẠP HẠ!" : "SLAM!";
+                        }
+                        else
+                        {
+                            _tacticalWeaponBg.sprite = _rndBlue;
+                            _tacticalWeaponIcon.sprite = _icSonic;
+                            _tacticalWeaponTxt.text = vi ? "TẤN CÔNG" : "ATK";
+                        }
                     }
                 }
             }
@@ -4032,7 +4279,9 @@ namespace BikeRun
                     {
                         if (_rocketNeedleImg != null) _rocketNeedleImg.color = Color.white;
                         if (_rocketPromptPillImg != null) _rocketPromptPillImg.sprite = _pillCurrencyDark;
-                        _rocketPromptTxt.text = BikeRunLocalization.Tr("GIỮ MÀN HÌNH ĐƯA KIM VÀO VÙNG XANH!", "HOLD SCREEN TO REV INTO GREEN ZONE!");
+                        _rocketPromptTxt.text = BikeRunSettings.AutoDriveEnabled
+                            ? BikeRunLocalization.Tr("GIỮ NÚT ĐỀ-PA HOẶC MÀN HÌNH VÀO VÙNG XANH!", "HOLD REV PEDAL OR SCREEN FOR GREEN ZONE!")
+                            : BikeRunLocalization.Tr("GIỮ MÀN HÌNH ĐƯA KIM VÀO VÙNG XANH!", "HOLD SCREEN TO REV INTO GREEN ZONE!");
                         _rocketPromptTxt.color = ColGold;
                     }
                 }
@@ -4154,6 +4403,14 @@ namespace BikeRun
                 StretchRect(txt.rectTransform, 16, 16, 7, 0);
             }
             return btn;
+        }
+
+        private static void AddHoldEventTrigger(EventTrigger trigger, EventTriggerType eventType, Action callback)
+        {
+            if (trigger == null || callback == null) return;
+            var entry = new EventTrigger.Entry { eventID = eventType };
+            entry.callback.AddListener(_ => callback());
+            trigger.triggers.Add(entry);
         }
 
         private Text CreateGameText(string name, Transform parent, string content, int size, Color color, TextAnchor align)

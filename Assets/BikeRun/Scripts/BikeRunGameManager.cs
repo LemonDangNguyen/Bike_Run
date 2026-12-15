@@ -657,6 +657,125 @@ namespace BikeRun
             }
         }
 
+        public bool HasMeleeTargetInRange(out BikeRunRivalAI nearestRival)
+        {
+            nearestRival = null;
+            if (State != BikeRunState.Racing || _playerBike == null || _playerBike.IsWipeoutCrashed)
+                return false;
+
+            float pDist = _playerBike.DistanceAlongTrack;
+            float pLat = _playerBike.LateralOffset;
+            float bestScore = float.MaxValue;
+
+            for (int i = 0; i < _rivals.Count; i++)
+            {
+                var r = _rivals[i];
+                if (r == null || r.IsEliminated || r.IsKnockedOut) continue;
+                float dLong = r.DistanceAlongTrack - pDist;
+                float dLat = Mathf.Abs(r.LateralOffset - pLat);
+                if (dLong >= -3.2f && dLong <= 7.2f && dLat <= 4.8f)
+                {
+                    float score = Mathf.Abs(dLong) * 0.7f + dLat - (r.isBossRival ? 2.5f : (r.isWantedNemesis ? 1.8f : 0f));
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        nearestRival = r;
+                    }
+                }
+            }
+            return nearestRival != null;
+        }
+
+        public bool TryTriggerAttackAction()
+        {
+            if (State != BikeRunState.Racing || _playerBike == null || _playerBike.IsWipeoutCrashed)
+                return false;
+
+            _playerBike.NotifyHudActionTapped();
+
+            // 1. If holding an active tactical weapon (Hammer / Cryo Bomb / EMP / 24K Overclock), fire it immediately!
+            if (_playerBike.HasHeldTacticalItem)
+                return TryFireHeldTacticalItem();
+
+            // 2. Otherwise perform a high-impact Melee Side-Kick / Shoulder Slam Attack!
+            if (_playerBike.MeleeCooldownRemaining > 0.01f)
+                return false;
+
+            bool hasTarget = HasMeleeTargetInRange(out BikeRunRivalAI target);
+            float pLat = _playerBike.LateralOffset;
+            float lungeSign = hasTarget
+                ? ((target.LateralOffset >= pLat) ? 1f : -1f)
+                : (_playerBike.TouchDriveLaneIndex != 0 ? -_playerBike.TouchDriveLaneIndex : 1f);
+
+            _playerBike.TriggerMeleeLungeVisual(lungeSign);
+            if (_audio != null) _audio.PlayWhoosh(1.28f);
+
+            // Deflect any incoming hostile projectile right next to the bike during a timed melee parry!
+            for (int pi = BikeRunCombatProjectile.ActiveProjectiles.Count - 1; pi >= 0; pi--)
+            {
+                var proj = BikeRunCombatProjectile.ActiveProjectiles[pi];
+                if (proj != null && !proj.fromPlayer && (proj.transform.position - _playerBike.transform.position).sqrMagnitude <= 30f)
+                {
+                    Destroy(proj.gameObject);
+                    _playerBike.AddNitro(25f);
+                    if (ui != null)
+                        ui.ShowCallout(BikeRunLocalization.Tr("GẠT ĐÒN NÉM ĐỊCH! +25% NITRO!", "PARRIED ENEMY THROW! +25% NITRO!"), new Color(0.20f, 0.96f, 1.00f));
+                }
+            }
+
+            if (hasTarget && target != null)
+            {
+                int bossBrkLv = BikeRunProgression.GetActiveModLevel(TacticalModType.BossBreaker);
+                int bossArmorDmg = bossBrkLv >= 3 ? 2 : 1;
+                bool wrecked = target.ApplyTakedown(lungeSign, bossArmorDmg);
+                float midas = BikeRunProgression.GetMidasCoinMultiplier();
+
+                if (_audio != null) _audio.PlayTakedown();
+                if (bikeCamera != null) bikeCamera.AddShake(0.30f, 0.26f);
+                if (BikeRunVfxManager.Instance != null)
+                    BikeRunVfxManager.Instance.SpawnSmashOrTakedownExplosion(target.transform.position + Vector3.up * 0.6f, new Color(1.00f, 0.42f, 0.14f));
+
+                if (wrecked)
+                {
+                    int loot = Mathf.RoundToInt((18 + CurrentLevelData.ChapterNumber * 2) * midas);
+                    _racePickedCoins += loot;
+                    _playerBike.AddNitro(28f);
+                    _playerBike.NotifyTakedown();
+                    CheckBountyProgress(BountyContractKind.TakedownRivals);
+                    if (target.isWantedNemesis && !target.nemesisBountyClaimed)
+                    {
+                        target.nemesisBountyClaimed = true;
+                        _racePickedCoins += Mathf.RoundToInt((45 + CurrentLevelData.ChapterNumber * 10) * midas);
+                        bool isReplayStage = BikeRunProgression.GetStageStars(CurrentLevelData.LevelNumber) > 0;
+                        if (!isReplayStage || UnityEngine.Random.value < 0.35f)
+                            _racePickedBlueprints += 1;
+                        BikeRunScenarioDirector.GrudgeRivalName = "";
+                        CheckBountyProgress(BountyContractKind.HuntWantedNemesis);
+                    }
+                    TriggerHitStop(0.055f);
+                    if (ui != null)
+                        ui.ShowCallout(BikeRunLocalization.IsVietnamese
+                            ? $"ĐẠP GỤC {target.rivalName}! +{loot} XU +NITRO!"
+                            : $"SLAMMED {target.rivalName}! +{loot} +NITRO!", new Color(1.00f, 0.44f, 0.14f));
+                }
+                else
+                {
+                    _playerBike.AddNitro(16f);
+                    TriggerHitStop(0.045f);
+                    if (ui != null)
+                        ui.ShowCallout(BikeRunLocalization.IsVietnamese
+                            ? $"ĐẠP VỠ GIÁP TRÙM ({target.BossHp}/{target.BossMaxHp})!"
+                            : $"BOSS ARMOR HIT ({target.BossHp}/{target.BossMaxHp})!", new Color(1.00f, 0.62f, 0.18f));
+                }
+            }
+            else
+            {
+                if (bikeCamera != null) bikeCamera.AddShake(0.10f, 0.12f);
+            }
+
+            return true;
+        }
+
         public bool TryFireHeldTacticalItem()
         {
             if (State != BikeRunState.Racing || _playerBike == null || !_playerBike.HasHeldTacticalItem)
@@ -1378,6 +1497,7 @@ namespace BikeRun
                     if (_audio != null) _audio.PlayCountdown(isGo: false);
                     if (ui != null) ui.ShowCountdownText(sec.ToString());
                 }
+                if (ui != null) ui.UpdateRacingHud();
 
                 if (_countdownTimer <= 0f)
                 {
@@ -1914,10 +2034,39 @@ namespace BikeRun
             {
                 if (State != BikeRunState.Racing) return;
                 if (_audio != null) _audio.PlayNitro();
-                if (bikeCamera != null) bikeCamera.AddShake(0.24f, 0.34f);
+                bool isShockwave = _playerBike.IsShockwaveNitro;
+                if (bikeCamera != null) bikeCamera.AddShake(isShockwave ? 0.34f : 0.24f, isShockwave ? 0.40f : 0.34f);
+                Color boomCol = isShockwave ? new Color(0.88f, 0.28f, 1.00f) : new Color(0.10f, 0.92f, 1.0f);
                 if (BikeRunVfxManager.Instance != null)
-                    BikeRunVfxManager.Instance.SpawnNitroSonicBoom(_playerBike.transform.position + Vector3.up * 0.5f, _playerBike.BikeFlatForward, new Color(0.10f, 0.92f, 1.0f));
-                if (ui != null) ui.ShowCallout(BikeRunLocalization.Tr("BÙNG NỔ NITRO!", "NITRO OVERDRIVE!"), new Color(0.10f, 0.92f, 1.0f));
+                    BikeRunVfxManager.Instance.SpawnNitroSonicBoom(_playerBike.transform.position + Vector3.up * 0.5f, _playerBike.BikeFlatForward, boomCol);
+
+                if (isShockwave)
+                {
+                    // Asphalt Shockwave blast knocks aside any nearby rivals within 7.5m!
+                    float pDist = _playerBike.DistanceAlongTrack;
+                    float pLat = _playerBike.LateralOffset;
+                    int bossBrkLv = BikeRunProgression.GetActiveModLevel(TacticalModType.BossBreaker);
+                    for (int i = 0; i < _rivals.Count; i++)
+                    {
+                        var r = _rivals[i];
+                        if (r == null || r.IsEliminated || r.IsKnockedOut) continue;
+                        float gap = r.DistanceAlongTrack - pDist;
+                        if (gap >= -2.5f && gap <= 7.5f && Mathf.Abs(r.LateralOffset - pLat) <= 4.6f)
+                        {
+                            float pushSign = (r.LateralOffset >= pLat) ? 1f : -1f;
+                            if (r.ApplyTakedown(pushSign, bossBrkLv >= 3 ? 2 : 1))
+                            {
+                                _playerBike.NotifyTakedown();
+                                CheckBountyProgress(BountyContractKind.TakedownRivals);
+                            }
+                        }
+                    }
+                    if (ui != null) ui.ShowCallout(BikeRunLocalization.Tr("SÓNG XUNG KÍCH SHOCKWAVE!!", "SHOCKWAVE NITRO!!"), new Color(0.92f, 0.36f, 1.00f));
+                }
+                else
+                {
+                    if (ui != null) ui.ShowCallout(BikeRunLocalization.Tr("BÙNG NỔ NITRO!", "NITRO OVERDRIVE!"), new Color(0.10f, 0.92f, 1.0f));
+                }
             };
 
             _playerBike.OnFeverActivated += () =>

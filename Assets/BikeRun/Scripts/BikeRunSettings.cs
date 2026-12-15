@@ -23,6 +23,7 @@ namespace BikeRun
         private const string KeyGraphics     = "BR_Set_Graphics";
         private const string KeyCamShake     = "BR_Set_CamShake";
         private const string KeySteerGuide   = "BR_Set_SteerGuide";
+        private const string KeyAutoDrive    = "BR_Set_AutoDrive_v1";
 
         private static bool _loaded;
         private static BikeRunLanguage _language = BikeRunLanguage.Vietnamese;
@@ -32,6 +33,7 @@ namespace BikeRun
         private static int _graphicsIdx = 1;
         private static bool _camShake = true;
         private static bool _showSteerGuide = true;
+        private static bool _autoDriveMode = true; // Default ON: Asphalt TouchDrive Auto-Steer + Drift / ATK / Nitro!
 
         private static readonly string[] SteerLabelsVi = { "ĐẦM CHẮC", "CÂN BẰNG", "NHẠY BÉN" };
         private static readonly string[] SteerLabelsEn = { "STEADY",   "BALANCED", "SNAPPY" };
@@ -62,6 +64,7 @@ namespace BikeRun
             _graphicsIdx    = Mathf.Clamp(PlayerPrefs.GetInt(KeyGraphics, 1), 0, 2);
             _camShake       = PlayerPrefs.GetInt(KeyCamShake, 1) == 1;
             _showSteerGuide = PlayerPrefs.GetInt(KeySteerGuide, 1) == 1;
+            _autoDriveMode  = PlayerPrefs.GetInt(KeyAutoDrive, 1) == 1;
         }
 
         public static BikeRunLanguage Language
@@ -190,6 +193,23 @@ namespace BikeRun
             }
         }
 
+        /// <summary>
+        /// Asphalt TouchDrive Control Mode (Default = true):
+        /// - true  = TỰ LÁI ASPHALT (Auto-Steer & Auto-Cruise + 3-Lane Swipe/Buttons + Brake/Drift + ATK + Shockwave Nitro)
+        /// - false = LÁI THỦ CÔNG (1-Thumb Hold-to-Throttle & Manual Drag Steering)
+        /// </summary>
+        public static bool AutoDriveEnabled
+        {
+            get { EnsureLoaded(); return _autoDriveMode; }
+            set
+            {
+                EnsureLoaded();
+                _autoDriveMode = value;
+                PlayerPrefs.SetInt(KeyAutoDrive, _autoDriveMode ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
         public static void ApplyGraphicsSettings(Light sunLight = null)
         {
             EnsureLoaded();
@@ -226,6 +246,7 @@ namespace BikeRun
             int gfx = _graphicsIdx;
             bool shk = _camShake;
             bool gde = _showSteerGuide;
+            bool autoDrv = _autoDriveMode;
 
             PlayerPrefs.DeleteAll();
 
@@ -237,6 +258,7 @@ namespace BikeRun
             PlayerPrefs.SetInt(KeyGraphics, gfx);
             PlayerPrefs.SetInt(KeyCamShake, shk ? 1 : 0);
             PlayerPrefs.SetInt(KeySteerGuide, gde ? 1 : 0);
+            PlayerPrefs.SetInt(KeyAutoDrive, autoDrv ? 1 : 0);
             PlayerPrefs.SetInt("BR2_PerBikeMigrated_v1", 1);
             PlayerPrefs.SetInt("BR3_EconV3_Ready", 1);
             PlayerPrefs.Save();
