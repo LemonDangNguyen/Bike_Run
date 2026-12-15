@@ -1,0 +1,24 @@
+{
+  "economyVersion": "1.0.0",
+  "maxLevel": 20,
+  "scaling": {
+    "baseCostXu": 100,
+    "costGrowthRate": 1.25,
+    "roundUnit": 10,
+    "baseRewardXu": 80,
+    "rewardStepXu": 40,
+    "baseCommonParts": 2,
+    "commonPartsStep": 1
+  },
+  "stats": {
+    "speed": { "base": 35.0, "step": 2.5, "unit": "km/h" },
+    "trick": { "base": 180, "step": 12, "unit": "deg/s" },
+    "grip": { "base": 50, "step": 5, "unit": "pts" }
+  },
+  "breakthroughs": [
+    { "atLevel": 5, "nextTier": "Rare", "rarePartsRequired": 2 },
+    { "atLevel": 10, "nextTier": "Epic", "rarePartsRequired": 5 },
+    { "atLevel": 15, "nextTier": "Legendary", "rarePartsRequired": 10 }
+  ],
+  "pityThreshold": 10
+}

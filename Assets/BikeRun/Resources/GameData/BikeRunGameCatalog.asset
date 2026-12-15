@@ -1,0 +1,403 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93a84dd7d9696a6459709e3e6561e95d, type: 3}
+  m_Name: BikeRunGameCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::BikeRun.BikeRunGameCatalog
+  economyVersion: 3
+  bikes:
+  - Name: "XE BMX PH\u1ED0"
+    ClassTag: "\u0110\u01AF\u1EDCNG PH\u1ED0"
+    TierTag: "PH\u1ED4 TH\xD4NG"
+    BodyStyle: 0
+    FrameTint: {r: 0.95, g: 0.97, b: 1, a: 1}
+    AccentColor: {r: 0.14, g: 0.78, b: 0.98, a: 1}
+    Price: 0
+    BasePR: 100
+    BaseSpeed: 17.6
+    BaseAccel: 14.2
+    BaseGrip: 1.02
+    BaseNitro: 6.2
+    Perk: 0
+    PerkTitle: "LINH HO\u1EA0T"
+    PerkDesc: "Xe BMX kh\u1EDFi \u0111\u1EA7u c\xE2n b\u1EB1ng, \u0111\xE1nh l\xE1i nh\u1EA1y b\xE9n"
+  - Name: "XE \u0110\u1ECAA H\xCCNH"
+    ClassTag: "\u0110\u1ED4 \u0110\xC8O MTB"
+    TierTag: "HI\u1EBEM"
+    BodyStyle: 1
+    FrameTint: {r: 0.24, g: 0.86, b: 0.34, a: 1}
+    AccentColor: {r: 1, g: 0.74, b: 0.14, a: 1}
+    Price: 1850
+    BasePR: 148
+    BaseSpeed: 18.9
+    BaseAccel: 15.6
+    BaseGrip: 1.2
+    BaseNitro: 6.9
+    Perk: 1
+    PerkTitle: "VUA \u0110\u1ECAA H\xCCNH"
+    PerkDesc: "L\u1ED1p gai b\xE1m \u0111\u01B0\u1EDDng +30% tr\xEAn \u0110\u1EA5t s\u1ECFi, C\xE1t & B\xF9n"
+  - Name: "XE KH\xCD \u0110\u1ED8NG"
+    ClassTag: "\u0110UA CARBON"
+    TierTag: "HI\u1EBEM+"
+    BodyStyle: 2
+    FrameTint: {r: 0.98, g: 0.22, b: 0.2, a: 1}
+    AccentColor: {r: 1, g: 0.94, b: 0.26, a: 1}
+    Price: 4600
+    BasePR: 198
+    BaseSpeed: 20.4
+    BaseAccel: 16.4
+    BaseGrip: 1.12
+    BaseNitro: 7.6
+    Perk: 2
+    PerkTitle: "N\xDAP GI\xD3 +45%"
+    PerkDesc: "V\xE0nh \u0111\u0129a kh\xED \u0111\u1ED9ng: h\xFAt gi\xF3 & s\u1EA1c Nitro nhanh +45%"
+  - Name: "XE B\u0102NG TUY\u1EBET"
+    ClassTag: "\u0110I\u1EC6N B\u1EAEC C\u1EF0C"
+    TierTag: "S\u1EEC THI"
+    BodyStyle: 3
+    FrameTint: {r: 0.22, g: 0.76, b: 1, a: 1}
+    AccentColor: {r: 0.14, g: 0.96, b: 1, a: 1}
+    Price: 9200
+    BasePR: 252
+    BaseSpeed: 21.6
+    BaseAccel: 17.6
+    BaseGrip: 1.32
+    BaseNitro: 8.2
+    Perk: 3
+    PerkTitle: "PH\xC1 B\u0102NG"
+    PerkDesc: "Ch\u1ED1ng tr\u01B0\u1EE3t tuy\u1EBFt tuy\u1EC7t \u0111\u1ED1i & gi\u1EA3m 65% Bom B\u0103ng!"
+  - Name: "M\xD4-T\xD4 CHI\u1EBEN"
+    ClassTag: "PH\xC2N KH\u1ED0I L\u1EDAN"
+    TierTag: "S\u1EEC THI+"
+    BodyStyle: 4
+    FrameTint: {r: 0.98, g: 0.44, b: 0.1, a: 1}
+    AccentColor: {r: 1, g: 0.24, b: 0.12, a: 1}
+    Price: 16500
+    BasePR: 310
+    BaseSpeed: 23
+    BaseAccel: 19
+    BaseGrip: 1.26
+    BaseNitro: 9
+    Perk: 4
+    PerkTitle: "\u1EE6I \u0110\u1EACP PH\xC1"
+    PerkDesc: "H\xFAc g\xE3y r\xE0o ch\u1EAFn tr\u1EF1c di\u1EC7n +50% Xu h\u1EA1 \u0111\u1ED1i th\u1EE7"
+  - Name: "SI\xCAU XE CYBER"
+    ClassTag: "PH\u1EA2N L\u1EF0C T\u01AF\u01A0NG LAI"
+    TierTag: "HUY\u1EC0N THO\u1EA0I"
+    BodyStyle: 5
+    FrameTint: {r: 0.12, g: 0.14, b: 0.2, a: 1}
+    AccentColor: {r: 0.08, g: 0.96, b: 1, a: 1}
+    Price: 28000
+    BasePR: 375
+    BaseSpeed: 24.6
+    BaseAccel: 20.6
+    BaseGrip: 1.38
+    BaseNitro: 10.2
+    Perk: 5
+    PerkTitle: "QU\xC1 T\u1EA2I PLASMA"
+    PerkDesc: "Xu\u1EA5t ph\xE1t s\u1EB5n 65% Nitro & k\xE9o d\xE0i ph\u1EA3n l\u1EF1c +25%"
+  tacticalMods:
+  - ModType: 0
+    Name: "\u0110\u1EC0-PA T\xCAN L\u1EECA"
+    ShortTag: "V\u1ECCT XU\u1EA4T PH\xC1T"
+    UnlockCoins: 0
+    UnlockBlueprints: 0
+    BonusPRPerLevel: 4
+    AccentColor: {r: 0.2, g: 0.98, b: 0.5, a: 1}
+  - ModType: 1
+    Name: "NAM CH\xC2M XO\xC1Y"
+    ShortTag: "H\xDAT XU T\u1EF0 \u0110\u1ED8NG"
+    UnlockCoins: 550
+    UnlockBlueprints: 3
+    BonusPRPerLevel: 4
+    AccentColor: {r: 0.16, g: 0.9, b: 1, a: 1}
+  - ModType: 6
+    Name: "GI\u1EEE L\u1EECA COMBO"
+    ShortTag: "D\u1EC4 L\xCAN FEVER"
+    UnlockCoins: 680
+    UnlockBlueprints: 3
+    BonusPRPerLevel: 4
+    AccentColor: {r: 1, g: 0.72, b: 0.2, a: 1}
+  - ModType: 2
+    Name: "C\u1EA2N TH\xC9P TITAN"
+    ShortTag: "GI\xC1P CH\u1ED0NG VA"
+    UnlockCoins: 850
+    UnlockBlueprints: 4
+    BonusPRPerLevel: 5
+    AccentColor: {r: 1, g: 0.5, b: 0.18, a: 1}
+  - ModType: 7
+    Name: "RADAR L\xC1CH S\xC1T"
+    ShortTag: "S\u1EA0C NITRO L\xC1CH"
+    UnlockCoins: 1050
+    UnlockBlueprints: 5
+    BonusPRPerLevel: 5
+    AccentColor: {r: 0.22, g: 0.96, b: 0.8, a: 1}
+  - ModType: 3
+    Name: "TUA-BIN N\xDAP GI\xD3"
+    ShortTag: "H\xDAT GI\xD3 XA H\u01A0N"
+    UnlockCoins: 1280
+    UnlockBlueprints: 6
+    BonusPRPerLevel: 5
+    AccentColor: {r: 0.32, g: 0.78, b: 1, a: 1}
+  - ModType: 10
+    Name: "S\u0102N TH\xD9NG \u0110\u1ED2"
+    ShortTag: "R\u1EDAT B\u1EA2N V\u1EBC+"
+    UnlockCoins: 1550
+    UnlockBlueprints: 7
+    BonusPRPerLevel: 5
+    AccentColor: {r: 0.98, g: 0.62, b: 0.16, a: 1}
+  - ModType: 4
+    Name: "CON QUAY GI\xD3"
+    ShortTag: "BAY D\u1ED0C NITRO+"
+    UnlockCoins: 1880
+    UnlockBlueprints: 8
+    BonusPRPerLevel: 6
+    AccentColor: {r: 0.78, g: 0.42, b: 1, a: 1}
+  - ModType: 9
+    Name: "S\u1EA0C C\u1ED4NG TURBO"
+    ShortTag: "C\u1ED8NG GI\u1EDC & NOS"
+    UnlockCoins: 2250
+    UnlockBlueprints: 9
+    BonusPRPerLevel: 6
+    AccentColor: {r: 0.14, g: 0.94, b: 1, a: 1}
+  - ModType: 5
+    Name: "L\xD2 HO\xC0NG KIM"
+    ShortTag: "T\u0102NG XU NH\u1EB6T+"
+    UnlockCoins: 2750
+    UnlockBlueprints: 10
+    BonusPRPerLevel: 6
+    AccentColor: {r: 1, g: 0.84, b: 0.18, a: 1}
+  - ModType: 8
+    Name: "\u0110\u1EA0N PH\xC1 TR\xD9M"
+    ShortTag: "X2 S\xC1T TH\u01AF\u01A0NG"
+    UnlockCoins: 3400
+    UnlockBlueprints: 12
+    BonusPRPerLevel: 7
+    AccentColor: {r: 1, g: 0.3, b: 0.24, a: 1}
+  - ModType: 11
+    Name: "PH\u1EA2N L\u1EF0C V\u1EC0 \u0110\xCDCH"
+    ShortTag: "B\u1EE8T T\u1ED0C 150M"
+    UnlockCoins: 4200
+    UnlockBlueprints: 14
+    BonusPRPerLevel: 7
+    AccentColor: {r: 0.96, g: 0.36, b: 0.92, a: 1}
+  arsenalItems:
+  - ItemType: 0
+    Name: "NAM CH\xC2M H\xDAT XU"
+    CategoryTag: "ITEM H\u1ED6 TR\u1EE2"
+    BaseUpgradeCoins: 450
+    BaseUpgradeBlueprints: 2
+    AccentColor: {r: 0.16, g: 0.9, b: 1, a: 1}
+  - ItemType: 1
+    Name: "KHI\xCAN N\u0102NG L\u01AF\u1EE2NG"
+    CategoryTag: "CH\u1EB6N \u0110\xD2N N\xC9M"
+    BaseUpgradeCoins: 480
+    BaseUpgradeBlueprints: 2
+    AccentColor: {r: 0.2, g: 0.96, b: 0.52, a: 1}
+  - ItemType: 4
+    Name: "B\xDAA CHI\u1EBEN N\xC9M"
+    CategoryTag: "N\xC9M H\u1EA0 NG\xC3"
+    BaseUpgradeCoins: 620
+    BaseUpgradeBlueprints: 2
+    AccentColor: {r: 1, g: 0.38, b: 0.18, a: 1}
+  - ItemType: 6
+    Name: "BOM B\u0102NG CH\u1EACM"
+    CategoryTag: "N\xC9M \u0110\xD3NG B\u0102NG"
+    BaseUpgradeCoins: 680
+    BaseUpgradeBlueprints: 3
+    AccentColor: {r: 0.24, g: 0.94, b: 1, a: 1}
+  - ItemType: 3
+    Name: "V\xD2M S\xC9T EMP"
+    CategoryTag: "PH\xC1 \u0110\u1EA0N & CHO\xC1NG"
+    BaseUpgradeCoins: 780
+    BaseUpgradeBlueprints: 3
+    AccentColor: {r: 0.84, g: 0.34, b: 1, a: 1}
+  - ItemType: 5
+    Name: "H\xD3A V\xC0NG 24K"
+    CategoryTag: "B\u1EA4T T\u1EEC & X2 XU"
+    BaseUpgradeCoins: 950
+    BaseUpgradeBlueprints: 4
+    AccentColor: {r: 1, g: 0.84, b: 0.18, a: 1}
+  helmets:
+  - Name: "KH\xD4NG \u0110\u1ED8I M\u0168"
+    Price: 0
+    PrimaryColor: {r: 0, g: 0, b: 0, a: 0}
+    AccentColor: {r: 1, g: 1, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: "M\u1EB6C \u0110\u1ECANH"
+  - Name: "M\u0168 \u0110UA KH\xCD \u0110\u1ED8NG"
+    Price: 420
+    PrimaryColor: {r: 0.96, g: 0.24, b: 0.22, a: 1}
+    AccentColor: {r: 1, g: 1, b: 1, a: 1}
+    BonusPR: 5
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: +5 LC
+  - Name: "M\u0168 BMX PH\u1ED0"
+    Price: 1150
+    PrimaryColor: {r: 0.18, g: 0.22, b: 0.28, a: 1}
+    AccentColor: {r: 0.16, g: 0.88, b: 0.98, a: 1}
+    BonusPR: 10
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: +10 LC
+  - Name: "M\u0168 CARBON \u0110\xC8O"
+    Price: 2600
+    PrimaryColor: {r: 0.14, g: 0.16, b: 0.2, a: 1}
+    AccentColor: {r: 0.98, g: 0.56, b: 0.12, a: 1}
+    BonusPR: 16
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: +16 LC
+  - Name: "V\u01AF\u01A0NG MI\u1EC6N V\xC0NG"
+    Price: 6400
+    PrimaryColor: {r: 1, g: 0.82, b: 0.2, a: 1}
+    AccentColor: {r: 1, g: 0.94, b: 0.55, a: 1}
+    BonusPR: 24
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: +24 LC
+  visors:
+  - Name: "KH\xD4NG \u0110EO K\xCDNH"
+    Price: 0
+    PrimaryColor: {r: 0, g: 0, b: 0, a: 0}
+    AccentColor: {r: 1, g: 1, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: "M\u1EB6C \u0110\u1ECANH"
+  - Name: "K\xCDNH TH\u1EC2 THAO"
+    Price: 360
+    PrimaryColor: {r: 0.1, g: 0.12, b: 0.16, a: 1}
+    AccentColor: {r: 0.25, g: 0.85, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0.07
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: +7% ITEM
+  - Name: "K\xCDNH NEON CYBER"
+    Price: 1050
+    PrimaryColor: {r: 0.12, g: 0.95, b: 0.72, a: 1}
+    AccentColor: {r: 1, g: 1, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0.14
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: +14% ITEM
+  - Name: "K\xCDNH HO\xC0NG KIM"
+    Price: 2800
+    PrimaryColor: {r: 1, g: 0.78, b: 0.16, a: 1}
+    AccentColor: {r: 1, g: 0.95, b: 0.6, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0.22
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: +22% ITEM
+  backpacks:
+  - Name: "KH\xD4NG \u0110EO BALO"
+    Price: 0
+    PrimaryColor: {r: 0, g: 0, b: 0, a: 0}
+    AccentColor: {r: 1, g: 1, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: "M\u1EB6C \u0110\u1ECANH"
+  - Name: "BALO KH\xCD \u0110\u1ED8NG"
+    Price: 480
+    PrimaryColor: {r: 0.18, g: 0.56, b: 0.96, a: 1}
+    AccentColor: {r: 1, g: 1, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0.06
+    CoinBonusPct: 0
+    PerkLabel: +6% NITRO
+  - Name: "B\xCCNH PH\u1EA2N L\u1EF0C"
+    Price: 1950
+    PrimaryColor: {r: 0.16, g: 0.2, b: 0.26, a: 1}
+    AccentColor: {r: 0.12, g: 0.92, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0.14
+    CoinBonusPct: 0
+    PerkLabel: +14% NITRO
+  - Name: "\u0110\xD4I C\xC1NH V\xC0NG"
+    Price: 5800
+    PrimaryColor: {r: 1, g: 0.8, b: 0.22, a: 1}
+    AccentColor: {r: 0.98, g: 0.34, b: 0.16, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0.22
+    CoinBonusPct: 0
+    PerkLabel: +22% NITRO
+  jerseys:
+  - Name: "\xC1O M\u1EB6C \u0110\u1ECANH"
+    Price: 0
+    PrimaryColor: {r: 1, g: 1, b: 1, a: 1}
+    AccentColor: {r: 1, g: 1, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0
+    PerkLabel: "M\u1EB6C \u0110\u1ECANH"
+  - Name: "\xC1O \u0110\u1ECE R\u1EF0C L\u1EECA"
+    Price: 380
+    PrimaryColor: {r: 1, g: 0.62, b: 0.6, a: 1}
+    AccentColor: {r: 1, g: 0, b: 0, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0.05
+    PerkLabel: +5% XU
+  - Name: "\xC1O XANH B\u0102NG"
+    Price: 880
+    PrimaryColor: {r: 0.62, g: 0.82, b: 1, a: 1}
+    AccentColor: {r: 0, g: 1, b: 1, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0.09
+    PerkLabel: +9% XU
+  - Name: "\xC1O L\u1EE4C TIA CH\u1EDAP"
+    Price: 1850
+    PrimaryColor: {r: 0.78, g: 1, b: 0.56, a: 1}
+    AccentColor: {r: 0, g: 1, b: 0, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0.14
+    PerkLabel: +14% XU
+  - Name: "\xC1O \u0110\u1EB6C NHI\u1EC6M"
+    Price: 3600
+    PrimaryColor: {r: 0.45, g: 0.48, b: 0.54, a: 1}
+    AccentColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0.19
+    PerkLabel: +19% XU
+  - Name: "\xC1O HO\xC0NG GIA"
+    Price: 6800
+    PrimaryColor: {r: 1, g: 0.88, b: 0.52, a: 1}
+    AccentColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+    BonusPR: 0
+    PowerupDurBonus: 0
+    NitroDurBonus: 0
+    CoinBonusPct: 0.25
+    PerkLabel: +25% XU

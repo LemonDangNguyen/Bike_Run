@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c994757e1e5d3f34fb3e39340ffb4b45, type: 3}
+  m_Name: Item_Wheel_Fat
+  m_EditorClassIdentifier: Assembly-CSharp::BMXGame.Data.BMXItemDataSO
+  itemId: wheel_fat
+  displayName: Fat Snow/Desert Tires
+  slotType: 1
+  rarity: 3
+  bonusSpeedKmh: 2
+  bonusTrickDeg: 20
+  bonusGripPts: 25
+  primaryColor: {r: 0.92, g: 0.24, b: 0.16, a: 1}
+  secondaryColor: {r: 0.15, g: 0.48, b: 0.92, a: 1}
+  trailVfxColor: {r: 0.15, g: 0.9, b: 1, a: 1}
+  metallic: 0.65
+  smoothness: 0.72
+  tireThicknessScale: 1
+  frameTubeScale: 1
+  customSocketPrefab: {fileID: 0}

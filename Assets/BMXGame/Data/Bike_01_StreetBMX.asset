@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfa60240e87fa1b4e9861e8df8258bb3, type: 3}
+  m_Name: Bike_01_StreetBMX
+  m_EditorClassIdentifier: Assembly-CSharp::BMXGame.Data.BikeStatsSO
+  bikeName: Street Starter BMX
+  unlockCost: 0
+  frameColor: {r: 0.95, g: 0.25, b: 0.15, a: 1}
+  riderColor: {r: 0.15, g: 0.5, b: 0.95, a: 1}
+  maxSpeed: 23
+  acceleration: 20
+  brakeDeceleration: 30
+  reverseSpeed: 6
+  steerSpeed: 95
+  maxLeanAngle: 28
+  bunnyHopForce: 8.5
+  airPitchSpeed: 280
+  airYawSpeed: 220
